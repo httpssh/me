@@ -24,7 +24,7 @@ class BuildTests(unittest.TestCase):
             blog_url = home_url + 'blog/'
             for path, url, expected in (
                 ('index.html', home_url, {blog_url}),
-                ('blog/index.html', blog_url, {home_url, home_url + '#work', blog_url}),
+                ('blog/index.html', blog_url, {home_url, home_url + 'projects/', blog_url}),
                 ('blog/post-3.html', blog_url + 'post-3.html', {home_url, blog_url}),
             ):
                 with self.subTest(path=path):
@@ -49,6 +49,24 @@ class BuildTests(unittest.TestCase):
             self.assertNotIn('src="javascript:', post)
             self.assertIn('post-3.html', (out / 'blog/index.html').read_text())
             self.assertFalse((out / 'Pythagoras_Theorem.html').exists())
+
+    def test_project_navigation_has_explicit_home_and_jump_links(self):
+        import re
+        from urllib.parse import urljoin
+
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            build(ROOT, out, 'httpssh', [issue(3, '<!-- portfolio-blog -->\n\nA story')])
+            base = 'https://httpssh.github.io/me/'
+            for path in ('projects/', 'blog/', 'blog/post-3.html'):
+                with self.subTest(path=path):
+                    html = (out / (path + 'index.html' if path.endswith('/') else path)).read_text()
+                    homes = re.findall(r'<a href="([^"]+)"[^>]*>Home</a>', html)
+                    self.assertEqual([urljoin(base + path, href) for href in homes], [base])
+            projects = (out / 'projects/index.html').read_text()
+            for name in ('baat', 'lowspec-lab', 'death-note'):
+                self.assertIn(f'href="#{name}"', projects)
+                self.assertIn(f'id="{name}"', projects)
 
     def test_home_links_to_standalone_project_explanations(self):
         with tempfile.TemporaryDirectory() as tmp:

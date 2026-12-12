@@ -80,7 +80,7 @@ def page(title, content):
   <header class="shell site-header">
     <a class="brand" href="../"><span class="brand-mark" aria-hidden="true">S.</span> Shivam</a>
     <nav aria-label="Main navigation">
-      <a href="../#work">Work</a><a href="./" aria-current="page">Blog</a><a href="../#photography">Photos</a><a href="../#contact">Contact</a>
+      <a href="../">Home</a><a href="../projects/">Projects</a><a href="./" aria-current="page">Blog</a><a href="../#photography">Photos</a><a href="../#contact">Contact</a>
     </nav>
   </header>
   <main id="main" class="shell" tabindex="-1">
