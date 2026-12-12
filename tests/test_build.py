@@ -68,6 +68,28 @@ class BuildTests(unittest.TestCase):
                 self.assertIn(f'href="#{name}"', projects)
                 self.assertIn(f'id="{name}"', projects)
 
+    def test_external_project_links_open_in_new_tab(self):
+        from html.parser import HTMLParser
+
+        class Links(HTMLParser):
+            anchors = None
+
+            def handle_starttag(self, tag, attrs):
+                if tag == 'a' and self.anchors is not None:
+                    self.anchors.append(dict(attrs))
+
+        parser = Links()
+        parser.anchors = []
+        parser.feed((ROOT / 'projects/index.html').read_text())
+        for link in parser.anchors:
+            href = link.get('href') or ''
+            with self.subTest(href=href):
+                if href.startswith('https://'):
+                    self.assertEqual(link.get('target'), '_blank')
+                    self.assertIn('noopener', (link.get('rel') or '').split())
+                else:
+                    self.assertNotEqual(link.get('target'), '_blank')
+
     def test_home_links_to_standalone_project_explanations(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp)
