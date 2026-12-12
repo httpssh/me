@@ -23,11 +23,14 @@ Only open posts written by the repository owner using the blog template are incl
 
 ## Add photos
 
-In the repository, open `photos/`, choose **Add file → Upload files**, and commit the upload to `main`. The gallery picks up JPG, PNG, WebP, AVIF, and GIF files directly in this folder. Name each file with a short descriptive phrase; the filename (without the extension) becomes the caption and alt text. Portrait and landscape photos retain their proportions, and clicking one opens the full image. Remove location metadata before posting if you don’t want it public.
+In the repository, open `photos/`, choose **Add file → Upload files**, and commit the upload to `main`. The gallery picks up JPG, PNG, WebP, AVIF, and GIF files directly in this folder. Name each file with a short descriptive phrase; the filename (without the extension) becomes the caption and alt text. The site build automatically generates WebP thumbnails (up to 640 pixels on the longest side); there is nothing extra to upload. The thumbnails retain the original proportions and use a still preview for animations. Clicking a thumbnail opens the unchanged original, including any embedded metadata, so remove location metadata before uploading if you don’t want it public.
 
 ## Local preview
 
+With Python 3.11 or newer, install the build dependency first:
+
+    python3 -m pip install -r requirements.txt
     python3 scripts/build_site.py
     python3 -m http.server 8000 --directory _site
 
-Open `http://localhost:8000`, or open `_site/index.html` directly. The default build has an empty blog. To show actual published issues locally, run `python3 scripts/build_site.py --repo httpssh/me`. To run tests: `python3 -m unittest discover -s tests`.
+Open `http://localhost:8000`. The default build has an empty blog. To show actual published issues locally, run `python3 scripts/build_site.py --repo httpssh/me`. To run tests: `python3 -m unittest discover -s tests`.

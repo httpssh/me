@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+  <path fill="#eae7dc" d="M0 0h400v300H0z"/>
+  <g fill="#383735" text-anchor="middle" font-family="system-ui, sans-serif">
+    <text x="200" y="141" font-size="21">Preview unavailable</text>
+    <text x="200" y="172" font-size="16">Open original photo</text>
+  </g>
+</svg>

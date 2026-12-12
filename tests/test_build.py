@@ -50,15 +50,84 @@ class BuildTests(unittest.TestCase):
             self.assertIn('post-3.html', (out / 'blog/index.html').read_text())
             self.assertFalse((out / 'Pythagoras_Theorem.html').exists())
 
+    def test_home_links_to_standalone_project_explanations(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            build(ROOT, out, 'httpssh', [])
+            home = (out / 'index.html').read_text()
+            self.assertIn('href="projects/"', home)
+            projects = (out / 'projects/index.html').read_text()
+            for title, demo in (
+                ('Baat', 'https://baatt.vercel.app/'),
+                ('LowSpec Lab', 'https://lowspec-lab.vercel.app/'),
+                ('Death Note', 'https://httpssh.github.io/DN/'),
+            ):
+                with self.subTest(title=title):
+                    self.assertIn(f'<h2>{title}</h2>', projects)
+                    self.assertIn(f'href="{demo}"', projects)
+            self.assertIn('href="../#work"', projects)
+            self.assertIn('No posts yet', (out / 'blog/index.html').read_text())
+
+    def test_gallery_uses_webp_thumbnail_for_new_upload(self):
+        from shutil import copytree
+        from PIL import Image
+        import re
+
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / 'src'
+            copytree(ROOT, source, ignore=lambda _, names: [n for n in names if n in {'.git', '_site', '__pycache__'}])
+            upload = source / 'photos' / 'New sunset.jpg'
+            image = Image.new('RGB', (1800, 900), 'orange')
+            exif = image.getexif()
+            exif[274] = 6
+            image.save(upload, exif=exif)
+            out = Path(tmp) / 'output'
+            build(source, out, 'httpssh', [])
+            home = (out / 'index.html').read_text()
+            match = re.search(r'href="photos/New%20sunset.jpg"><img src="([^"]+)"', home)
+            self.assertIsNotNone(match)
+            thumbnail = out / (match[1] if match else '')
+            self.assertEqual(thumbnail.suffix, '.webp')
+            with Image.open(thumbnail) as preview:
+                self.assertEqual(preview.format, 'WEBP')
+                self.assertEqual(preview.size, (320, 640))
+            self.assertEqual((out / 'photos' / upload.name).read_bytes(), upload.read_bytes())
+            upload.unlink()
+            build(source, out, 'httpssh', [])
+            self.assertFalse(thumbnail.exists())
+            self.assertFalse((out / 'photos' / upload.name).exists())
+
+    def test_unpreviewable_original_still_appears_in_gallery(self):
+        from contextlib import redirect_stderr
+        from io import StringIO
+        from shutil import copytree
+        from unittest.mock import patch
+        from PIL import Image
+
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / 'src'
+            copytree(ROOT, source, ignore=lambda _, names: [n for n in names if n in {'.git', '_site', 'photos', '__pycache__'}])
+            (source / 'photos').mkdir()
+            upload = source / 'photos' / 'Wide.jpg'
+            Image.new('RGB', (40, 40)).save(upload)
+            out = Path(tmp) / 'output'
+            with patch.object(Image, 'MAX_IMAGE_PIXELS', 500), redirect_stderr(StringIO()):
+                build(source, out, 'httpssh', [])
+            self.assertIn('href="photos/Wide.jpg"><img src="assets/images/photo-preview-unavailable.svg"', (out / 'index.html').read_text())
+            self.assertEqual((out / 'photos' / 'Wide.jpg').read_bytes(), upload.read_bytes())
+            self.assertTrue((out / 'assets/images/photo-preview-unavailable.svg').is_file())
+
     def test_gallery_links_images_and_ignores_other_files(self):
         from shutil import copytree
+        from PIL import Image
         with tempfile.TemporaryDirectory() as tmp:
             source = Path(tmp) / 'src'
             copytree(ROOT, source, ignore=lambda _, names: [n for n in names if n in {'.git', '_site', '__pycache__'}])
             photos = source / 'photos'
             photos.mkdir(exist_ok=True)
-            for name in ['Morning Sky.jpg', 'Vertical Frame.png', 'ignored.txt']:
-                (photos / name).write_bytes(b'fixture')
+            for name in ['Morning Sky.jpg', 'Vertical Frame.png']:
+                Image.new('RGB', (8, 8)).save(photos / name)
+            (photos / 'ignored.txt').write_bytes(b'fixture')
             out = Path(tmp) / 'output'
             build(source, out, 'httpssh', [])
             home = (out / 'index.html').read_text()

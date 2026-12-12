@@ -1,18 +1,24 @@
 """Build the portfolio and public blog as static HTML."""
 import argparse
 from datetime import date
+from hashlib import sha256
 from html import escape
 from html.parser import HTMLParser
+from io import BytesIO
 import json
 import os
 from pathlib import Path
 import re
 from shutil import copy2
+import sys
 from urllib.parse import quote, urlencode, urlsplit
 from urllib.request import Request, urlopen
 
+from PIL import Image, ImageOps
+
 MARKER = '<!-- portfolio-blog -->'
 PHOTO_TYPES = {'.jpg', '.jpeg', '.png', '.webp', '.avif', '.gif'}
+PHOTO_PLACEHOLDER = 'assets/images/photo-preview-unavailable.svg'
 IMAGE_TOKEN = re.compile(r'!\[([^\]\n]*)\]\(([^\s()]+)\)|<img\b[^>]*>', re.I)
 
 
@@ -92,13 +98,17 @@ def build(source, output, author, issues):
     blog.mkdir(exist_ok=True)
     for old_post in blog.glob('post-*.html'):
         old_post.unlink()
-    for name in ('assets/css/portfolio.css', 'assets/js/gallery.js', 'assets/images/portfolio.svg',
+    for name in ('projects/index.html', 'assets/css/portfolio.css', 'assets/js/gallery.js', 'assets/images/portfolio.svg', PHOTO_PLACEHOLDER,
                  'assets/images/app-192.png', 'assets/images/app-512.png', 'manifest.webmanifest'):
         target = output / name
         target.parent.mkdir(parents=True, exist_ok=True)
         copy2(source / name, target)
 
     photos = []
+    thumbnails = output / 'assets/thumbnails'
+    thumbnails.mkdir(parents=True, exist_ok=True)
+    for previous in thumbnails.glob('*.webp'):
+        previous.unlink()
     (output / 'photos').mkdir(exist_ok=True)
     for path in (output / 'photos').iterdir():
         if path.is_file() and path.suffix.lower() in PHOTO_TYPES:
@@ -106,10 +116,26 @@ def build(source, output, author, issues):
     for photo in sorted((source / 'photos').glob('*'), key=lambda path: path.name.casefold()):
         if photo.is_symlink() or not photo.is_file() or photo.suffix.lower() not in PHOTO_TYPES:
             continue
+        preview = BytesIO()
+        try:
+            with Image.open(photo) as original:
+                image = ImageOps.exif_transpose(original)
+                mode = 'RGBA' if 'A' in image.getbands() or 'transparency' in image.info else 'RGB'
+                image = image.convert(mode)
+                image.thumbnail((640, 640), Image.Resampling.LANCZOS)
+                image.save(preview, 'WEBP', quality=76, method=4)
+        except (OSError, Image.DecompressionBombError) as exc:
+            print(f'Could not make preview for {photo.name!r}: {exc}', file=sys.stderr)
+            thumbnail_url = PHOTO_PLACEHOLDER
+        else:
+            data = preview.getvalue()
+            filename = sha256(data).hexdigest()[:24] + '.webp'
+            (thumbnails / filename).write_bytes(data)
+            thumbnail_url = 'assets/thumbnails/' + filename
         copy2(photo, output / 'photos' / photo.name)
         url = 'photos/' + quote(photo.name, safe='')
         label = escape(re.sub(r'[-_]+', ' ', photo.stem).strip() or 'Photograph')
-        photos.append(f'<figure><a href="{url}"><img src="{url}" alt="{label}" loading="lazy" decoding="async"></a><figcaption>{label}</figcaption></figure>')
+        photos.append(f'<figure><a href="{url}"><img src="{thumbnail_url}" alt="{label}" loading="lazy" decoding="async"></a><figcaption>{label}</figcaption></figure>')
     gallery = '<div class="photo-grid">\n' + '\n'.join(photos) + '\n</div>' if photos else '<p class="empty-state">No photos yet.</p>'
     home = (source / 'index.html').read_text(encoding='utf-8')
     home, count = re.subn(r'<!-- GALLERY_START -->.*?<!-- GALLERY_END -->', lambda _: gallery, home, flags=re.S)
