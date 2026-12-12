@@ -50,7 +50,9 @@ h2 { font-size: clamp(2.5rem, 5vw, 4rem); margin-block-start: .55rem; }
 .work-art { display: grid; align-content: space-between; gap: .6rem; padding: clamp(1rem, 3vw, 1.45rem); min-height: clamp(11.5rem, 22vw, 17rem); }
 .lowspec-art { background: #142726; color: #a0e8ca; }
 .lowspec-art .art-tag { color: #a0e8ca; }
-.lowspec-type { font: 700 clamp(1.55rem, 4.2vw, 3.65rem)/1.05 var(--mono); letter-spacing: -.075em; }
+.baat-art { background: #101613; color: #83f4aa; }
+.baat-art .art-tag { color: inherit; }
+.lowspec-type, .baat-type { font: 700 clamp(1.55rem, 4.2vw, 3.65rem)/1.05 var(--mono); letter-spacing: -.075em; }
 .lowspec-art svg { display: block; width: 100%; height: clamp(2rem, 5vw, 3.8rem); }
 .death-art { background: #222421; color: #f3ecdd; }
 .death-art .art-tag { color: #eee1cb; }
