@@ -92,7 +92,7 @@ def build(source, output, author, issues):
     blog.mkdir(exist_ok=True)
     for old_post in blog.glob('post-*.html'):
         old_post.unlink()
-    for name in ('assets/css/portfolio.css', 'assets/images/portfolio.svg',
+    for name in ('assets/css/portfolio.css', 'assets/js/gallery.js', 'assets/images/portfolio.svg',
                  'assets/images/app-192.png', 'assets/images/app-512.png', 'manifest.webmanifest'):
         target = output / name
         target.parent.mkdir(parents=True, exist_ok=True)

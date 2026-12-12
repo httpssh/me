@@ -10,6 +10,7 @@
   <link rel="apple-touch-icon" href="assets/images/app-192.png">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="assets/css/portfolio.css">
+  <script src="assets/js/gallery.js" defer></script>
 </head>
 <body id="top">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -92,6 +93,11 @@
       </form>
     </section>
   </main>
+
+  <dialog id="photo-viewer" class="photo-viewer" aria-labelledby="viewer-caption">
+    <button class="viewer-close" type="button" aria-label="Close photo" autofocus>×</button>
+    <figure><img alt=""><figcaption id="viewer-caption"></figcaption></figure>
+  </dialog>
 
   <footer class="shell site-footer">
     <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">S.</span> Shivam <span class="sr-only">— back to top</span></a>
