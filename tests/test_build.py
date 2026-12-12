@@ -68,6 +68,19 @@ class BuildTests(unittest.TestCase):
                 self.assertIn(f'href="#{name}"', projects)
                 self.assertIn(f'id="{name}"', projects)
 
+    def test_blog_index_has_a_home_button(self):
+        from urllib.parse import urljoin
+        import re
+
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            build(ROOT, out, 'httpssh', [])
+            blog = (out / 'blog/index.html').read_text()
+            match = re.search(r'<a class="button" href="([^"]+)">Back to home\s', blog)
+            self.assertIsNotNone(match)
+            href = match[1] if match else ''
+            self.assertEqual(urljoin('https://httpssh.github.io/me/blog/', href), 'https://httpssh.github.io/me/')
+
     def test_external_project_links_open_in_new_tab(self):
         from html.parser import HTMLParser
 
