@@ -65,6 +65,8 @@ def page(title, content):
   <meta name="theme-color" content="#f6f4eb">
   <title>{escape(title)} — Shivam</title>
   <link rel="icon" href="../assets/images/portfolio.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/images/app-192.png">
+  <link rel="manifest" href="../manifest.webmanifest">
   <link rel="stylesheet" href="../assets/css/portfolio.css">
 </head>
 <body>
@@ -90,7 +92,8 @@ def build(source, output, author, issues):
     blog.mkdir(exist_ok=True)
     for old_post in blog.glob('post-*.html'):
         old_post.unlink()
-    for name in ('assets/css/portfolio.css', 'assets/images/portfolio.svg'):
+    for name in ('assets/css/portfolio.css', 'assets/images/portfolio.svg',
+                 'assets/images/app-192.png', 'assets/images/app-512.png', 'manifest.webmanifest'):
         target = output / name
         target.parent.mkdir(parents=True, exist_ok=True)
         copy2(source / name, target)
