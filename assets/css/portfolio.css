@@ -8,7 +8,9 @@
   --serif: Georgia, 'Times New Roman', serif;
   --sans: 'Segoe UI', Arial, sans-serif;
   --mono: 'Courier New', monospace;
+  scrollbar-color: var(--blue) var(--paper);
 }
+@media (forced-colors: active) { :root { scrollbar-color: auto; } }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.65 var(--sans); }
 :where(h1, h2, h3, p, dl, dd) { margin: 0; }

@@ -73,7 +73,7 @@ def page(title, content):
   <link rel="icon" href="../assets/images/portfolio.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../assets/images/app-192.png">
   <link rel="manifest" href="../manifest.webmanifest">
-  <link rel="stylesheet" href="../assets/css/portfolio.css">
+  <link rel="stylesheet" href="../assets/css/portfolio.css?v=7">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
