@@ -96,13 +96,16 @@ class BuildTests(unittest.TestCase):
             build(ROOT, out, 'httpssh', [])
             home = (out / 'index.html').read_text()
             self.assertIn('href="projects/"', home)
+            self.assertNotIn('Read about all projects', home)
             projects = (out / 'projects/index.html').read_text()
-            for title, demo in (
-                ('Baat', 'https://baatt.vercel.app/'),
-                ('LowSpec Lab', 'https://lowspec-lab.vercel.app/'),
-                ('Death Note', 'https://httpssh.github.io/DN/'),
+            for title, demo, section in (
+                ('Baat', 'https://baatt.vercel.app/', 'baat'),
+                ('LowSpec Lab', 'https://lowspec-lab.vercel.app/', 'lowspec-lab'),
+                ('Death Note', 'https://httpssh.github.io/DN/', 'death-note'),
             ):
                 with self.subTest(title=title):
+                    self.assertIn(f'<a href="projects/#{section}" class="work-link">', home)
+                    self.assertIn(f'id="{section}"', projects)
                     self.assertIn(f'<h2>{title}</h2>', projects)
                     self.assertIn(f'href="{demo}"', projects)
             self.assertIn('href="../#work"', projects)
