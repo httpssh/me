@@ -3,6 +3,20 @@
 const gallery = document.querySelector('.photo-grid');
 const viewer = document.querySelector('#photo-viewer');
 
+for (const thumbnail of gallery?.querySelectorAll('img') ?? []) {
+  const link = thumbnail.closest('a');
+  const settle = () => {
+    link.classList.remove('is-loading');
+    link.classList.toggle('is-unavailable', thumbnail.naturalWidth === 0);
+  };
+  if (thumbnail.complete) settle();
+  else {
+    link.classList.add('is-loading');
+    thumbnail.addEventListener('load', settle, {once: true});
+    thumbnail.addEventListener('error', settle, {once: true});
+  }
+}
+
 if (gallery && typeof viewer?.showModal === 'function') {
   const image = viewer.querySelector('img');
   const caption = viewer.querySelector('figcaption');
