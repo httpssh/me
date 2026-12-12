@@ -13,6 +13,25 @@ def issue(number, body, author='httpssh', state='open', **extra):
 
 
 class BuildTests(unittest.TestCase):
+    def test_navigation_uses_directory_urls_for_home_and_blog(self):
+        from urllib.parse import urljoin
+        import re
+
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            build(ROOT, out, 'httpssh', [issue(3, '<!-- portfolio-blog -->\n\nA story')])
+            home_url = 'https://httpssh.github.io/me/'
+            blog_url = home_url + 'blog/'
+            for path, url, expected in (
+                ('index.html', home_url, {blog_url}),
+                ('blog/index.html', blog_url, {home_url, home_url + '#work', blog_url}),
+                ('blog/post-3.html', blog_url + 'post-3.html', {home_url, blog_url}),
+            ):
+                with self.subTest(path=path):
+                    hrefs = re.findall(r'<a\b[^>]*\bhref="([^"]+)"', (out / path).read_text())
+                    self.assertFalse([href for href in hrefs if 'index.html' in href])
+                    self.assertTrue(expected.issubset({urljoin(url, href) for href in hrefs}))
+
     def test_only_owner_open_blog_issues_publish_and_images_are_safe(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp)

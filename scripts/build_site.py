@@ -72,15 +72,15 @@ def page(title, content):
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="shell site-header">
-    <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">S.</span> Shivam</a>
+    <a class="brand" href="../"><span class="brand-mark" aria-hidden="true">S.</span> Shivam</a>
     <nav aria-label="Main navigation">
-      <a href="../index.html#work">Work</a><a href="index.html" aria-current="page">Blog</a><a href="../index.html#photography">Photos</a><a href="../index.html#contact">Contact</a>
+      <a href="../#work">Work</a><a href="./" aria-current="page">Blog</a><a href="../#photography">Photos</a><a href="../#contact">Contact</a>
     </nav>
   </header>
   <main id="main" class="shell" tabindex="-1">
 {content}
   </main>
-  <footer class="shell site-footer article-footer"><a class="text-link" href="../index.html">← Back to portfolio</a></footer>
+  <footer class="shell site-footer article-footer"><a class="text-link" href="../">← Back to portfolio</a></footer>
 </body>
 </html>
 '''
@@ -134,7 +134,7 @@ def build(source, output, author, issues):
         link = f'post-{number}.html'
         entries.append(f'<li><a href="{link}">{time}<h2>{escape(title)}</h2><span class="arrow" aria-hidden="true">↗</span></a></li>')
         article = f'''    <article class="article">
-      <a class="text-link" href="index.html">← All posts</a>
+      <a class="text-link" href="./">← All posts</a>
       <header>{time}<h1>{escape(title)}</h1></header>
       <div class="post-body">{body_html(story)}</div>
     </article>'''
