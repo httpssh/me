@@ -1,0 +1,184 @@
+"""Build the portfolio and public blog as static HTML."""
+import argparse
+from datetime import date
+from html import escape
+from html.parser import HTMLParser
+import json
+import os
+from pathlib import Path
+import re
+from shutil import copy2
+from urllib.parse import quote, urlencode, urlsplit
+from urllib.request import Request, urlopen
+
+MARKER = '<!-- portfolio-blog -->'
+PHOTO_TYPES = {'.jpg', '.jpeg', '.png', '.webp', '.avif', '.gif'}
+IMAGE_TOKEN = re.compile(r'!\[([^\]\n]*)\]\(([^\s()]+)\)|<img\b[^>]*>', re.I)
+
+
+class Attachment(HTMLParser):
+    src = ''
+    alt = ''
+
+    def handle_starttag(self, tag, attrs):
+        if tag == 'img':
+            values = dict(attrs)
+            self.src = values.get('src') or ''
+            self.alt = values.get('alt') or ''
+
+
+def body_html(body):
+    output = []
+    cursor = 0
+
+    def text(chunk):
+        for paragraph in re.split(r'\n\s*\n', chunk.strip()):
+            if paragraph.strip():
+                output.append(f'<p>{escape(paragraph.strip())}</p>')
+
+    for token in IMAGE_TOKEN.finditer(body):
+        text(body[cursor:token.start()])
+        cursor = token.end()
+        alt, url = token.groups()
+        if url is None:
+            attachment = Attachment()
+            attachment.feed(token.group())
+            alt, url = attachment.alt, attachment.src
+        try:
+            parsed = urlsplit(url)
+        except ValueError:
+            continue
+        github_image = ((parsed.netloc == 'github.com' and parsed.path.startswith('/user-attachments/assets/'))
+                        or parsed.netloc in {'user-images.githubusercontent.com', 'private-user-images.githubusercontent.com'})
+        if parsed.scheme == 'https' and github_image:
+            output.append(f'<figure class="post-image"><img src="{escape(url)}" alt="{escape(alt)}" loading="lazy" decoding="async"></figure>')
+    text(body[cursor:])
+    return '\n'.join(output)
+
+
+def page(title, content):
+    return f'''<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f4eb">
+  <title>{escape(title)} — Shivam</title>
+  <link rel="icon" href="../assets/images/portfolio.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/css/portfolio.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="shell site-header">
+    <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">S.</span> Shivam</a>
+    <nav aria-label="Main navigation">
+      <a href="../index.html#work">Work</a><a href="index.html" aria-current="page">Blog</a><a href="../index.html#photography">Photos</a><a href="../index.html#contact">Contact</a>
+    </nav>
+  </header>
+  <main id="main" class="shell" tabindex="-1">
+{content}
+  </main>
+  <footer class="shell site-footer article-footer"><a class="text-link" href="../index.html">← Back to portfolio</a></footer>
+</body>
+</html>
+'''
+
+
+def build(source, output, author, issues):
+    output.mkdir(parents=True, exist_ok=True)
+    blog = output / 'blog'
+    blog.mkdir(exist_ok=True)
+    for old_post in blog.glob('post-*.html'):
+        old_post.unlink()
+    for name in ('assets/css/portfolio.css', 'assets/images/portfolio.svg'):
+        target = output / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        copy2(source / name, target)
+
+    photos = []
+    (output / 'photos').mkdir(exist_ok=True)
+    for path in (output / 'photos').iterdir():
+        if path.is_file() and path.suffix.lower() in PHOTO_TYPES:
+            path.unlink()
+    for photo in sorted((source / 'photos').glob('*'), key=lambda path: path.name.casefold()):
+        if photo.is_symlink() or not photo.is_file() or photo.suffix.lower() not in PHOTO_TYPES:
+            continue
+        copy2(photo, output / 'photos' / photo.name)
+        url = 'photos/' + quote(photo.name, safe='')
+        label = escape(re.sub(r'[-_]+', ' ', photo.stem).strip() or 'Photograph')
+        photos.append(f'<figure><a href="{url}"><img src="{url}" alt="{label}" loading="lazy" decoding="async"></a><figcaption>{label}</figcaption></figure>')
+    gallery = '<div class="photo-grid">\n' + '\n'.join(photos) + '\n</div>' if photos else '<p class="empty-state">No photos yet.</p>'
+    home = (source / 'index.html').read_text(encoding='utf-8')
+    home, count = re.subn(r'<!-- GALLERY_START -->.*?<!-- GALLERY_END -->', lambda _: gallery, home, flags=re.S)
+    if count != 1:
+        raise ValueError('Missing or duplicate gallery template')
+    (output / 'index.html').write_text(home, encoding='utf-8')
+
+    entries = []
+    for issue in sorted(issues, key=lambda item: item['number'], reverse=True):
+        raw = (issue.get('body') or '').strip()
+        if ('pull_request' in issue or issue['state'] != 'open' or issue['user']['login'].casefold() != author.casefold()
+                or raw.split('\n', 1)[0].strip() != MARKER):
+            continue
+        story = raw[len(MARKER):].strip()
+        if not story:
+            continue
+        title = issue['title']
+        number = int(issue['number'])
+        posted = date.fromisoformat(issue['created_at'][:10])
+        shown = f'{posted:%B} {posted.day}, {posted.year}'
+        time = f'<time class="eyebrow" datetime="{posted.isoformat()}">{shown}</time>'
+        link = f'post-{number}.html'
+        entries.append(f'<li><a href="{link}">{time}<h2>{escape(title)}</h2><span class="arrow" aria-hidden="true">↗</span></a></li>')
+        article = f'''    <article class="article">
+      <a class="text-link" href="index.html">← All posts</a>
+      <header>{time}<h1>{escape(title)}</h1></header>
+      <div class="post-body">{body_html(story)}</div>
+    </article>'''
+        (blog / link).write_text(page(title, article), encoding='utf-8')
+    listing = '<ul class="post-list">' + '\n'.join(entries) + '</ul>' if entries else '<p class="empty-state">No posts yet.</p>'
+    (blog / 'index.html').write_text(page('Blog', f'''    <section class="article blog-index">
+      <p class="eyebrow">Field notes</p><h1>Blog</h1>
+      <p class="lede">Stories, projects, and things I’m learning.</p>
+      {listing}
+    </section>'''), encoding='utf-8')
+
+
+def fetch_issues(repo, author):
+    if not re.fullmatch(r'[\w.-]+/[\w.-]+', repo):
+        raise ValueError('Expected a GitHub repository in owner/name format')
+    auth = os.environ.get('GH_TOKEN')
+    headers = {'Accept': 'application/vnd.github+json', 'User-Agent': 'portfolio-blog-build'}
+    if auth:
+        headers['Authorization'] = f'Bearer {auth}'
+    page_number = 1
+    while True:
+        params = urlencode(dict(state='open', creator=author, per_page=100, page=page_number))
+        with urlopen(Request(f'https://api.github.com/repos/{repo}/issues?{params}', headers=headers), timeout=20) as response:
+            batch = json.load(response)
+        yield from batch
+        if len(batch) < 100:
+            return
+        page_number += 1
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--output', type=Path, default=Path('_site'))
+    sources = parser.add_mutually_exclusive_group()
+    sources.add_argument('--repo', help='Fetch open GitHub issues from owner/repo')
+    sources.add_argument('--issues-file', type=Path, help='Read local fixture issues instead')
+    parser.add_argument('--owner', default='httpssh')
+    args = parser.parse_args()
+    source = Path(__file__).resolve().parents[1]
+    output = args.output.resolve()
+    if output == source or output in source.parents:
+        parser.error('Choose a separate output folder')
+    issues = list(fetch_issues(args.repo, args.owner)) if args.repo else []
+    if args.issues_file:
+        issues = json.loads(args.issues_file.read_text(encoding='utf-8'))
+    build(source, output, args.owner, issues)
+
+
+if __name__ == '__main__':
+    main()

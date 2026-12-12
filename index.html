@@ -1,830 +1,106 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Personal Portfolio</title>
-
-    <!--
-    - favicon
-  -->
-    <link rel="shortcut icon" href="./assets/images/me.ico" type="image/x-icon">
-
-    <!--
-    - custom css link
-  -->
-    <link rel="stylesheet" href="./assets/css/style.css">
-
-    <!--
-    - google font link
-  -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Shivam’s portfolio, blog, and photography.">
+  <meta name="theme-color" content="#f6f4eb">
+  <title>Shivam — Projects &amp; Notes</title>
+  <link rel="icon" href="assets/images/portfolio.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/portfolio.css">
 </head>
-
-<body>
-
-
-
-    <!---#MAIN-->
-
-    <main>
-
-        <!--
-      - #SIDEBAR
-    -->
-
-        <aside class="sidebar" data-sidebar>
-
-            <div class="sidebar-info">
-
-                <figure class="avatar-box">
-                    <img src="https://sdk.bitmoji.com/render/panel/10226021-99682697205_52-s5-v1.png?transparent=1&palette=1&scale=1"
-                        alt="Shivam" width="80">
-                </figure>
-
-                <div class="info-content">
-                    <h1 class="name" title="Shivam">Shivam</h1>
-
-                    <p class="title">Student</p>
-                </div>
-
-                <button class="info_more-btn" data-sidebar-btn>
-                    <span>Show Contacts</span>
-
-                    <ion-icon name="chevron-down"></ion-icon>
-                </button>
-
-            </div>
-
-            <div class="sidebar-info_more">
-
-                <div class="separator"></div>
-
-                <ul class="contacts-list">
-
-                    <li class="contact-item">
-
-                        <div class="icon-box">
-                            <ion-icon name="mail-outline"></ion-icon>
-                        </div>
-
-                        <div class="contact-info">
-                            <p class="contact-title">Email</p>
-
-                            <a href="https://mail.google.com/mail/?view=cm&to=stopper1110@gmail.com" target="_blank"
-                                class="contact-link">
-                                stopper1110@gmail.com
-                            </a>
-                        </div>
-
-                    </li>
-
-                    <li class="contact-item">
-
-                    </li>
-
-                    
-
-                    <li class="contact-item">
-
-                        <div class="icon-box">
-                            <ion-icon name="location-outline"></ion-icon>
-                        </div>
-
-                        <div class="contact-info">
-                            <p class="contact-title">Location</p>
-
-                            <address>Bhopal, India</address>
-                        </div>
-
-                    </li>
-
-                </ul>
-
-                <div class="separator"></div>
-
-                <ul class="social-list">
-
-                    <li class="social-item">
-                        <a href="https://www.chess.com/member/shivam-1410" class="social-link" target="_blank">
-                            <i class="fas fa-chess"></i>
-                        </a>
-                    </li>
-
-
-
-                    <li class="social-item">
-                        <a href="https://x.com/Shivam_756" class="social-link">
-                            <ion-icon name="logo-twitter"></ion-icon>
-                        </a>
-                    </li>
-
-                    <li class="social-item">
-                        <a href="https://www.instagram.com/shivammm.ptl/" class="social-link">
-                            <ion-icon name="logo-instagram"></ion-icon>
-                        </a>
-                    </li>
-
-                </ul>
-
-            </div>
-
-        </aside>
-
-
-
-
-
-        <!--
-      - #main-content
-    -->
-
-        <div class="main-content">
-
-            <!--
-        - #NAVBAR
-      -->
-
-            <nav class="navbar">
-
-                <ul class="navbar-list">
-
-                    <li class="navbar-item">
-                        <button class="navbar-link  active" data-nav-link>About</button>
-                    </li>
-
-                    <li class="navbar-item">
-                        <button class="navbar-link" data-nav-link>Resume</button>
-                    </li>
-
-                    <li class="navbar-item">
-                        <button class="navbar-link" data-nav-link>Portfolio</button>
-                    </li>
-
-                    <li class="navbar-item">
-                        <button class="navbar-link" data-nav-link>Blog</button>
-                    </li>
-
-                    <li class="navbar-item">
-                        <button class="navbar-link" data-nav-link>Contact</button>
-                    </li>
-
-                </ul>
-
-            </nav>
-
-
-
-
-
-            <!--
-        - #ABOUT
-      -->
-
-            <article class="about  active" data-page="about">
-
-                <header>
-                    <h2 class="h2 article-title">About me</h2>
-                </header>
-
-                <section class="about-text">
-                    <p>I'm Shivam, a Class 12 student who's genuinely curious about how things work.</p>
-
-                    <p>
-                        Physics is what pulls me in the most — I like sitting with a concept until it actually makes
-                        sense, not just memorising it for an exam. That same itch to understand things is what got me
-                        into programming. I build projects in Python, mostly to figure things out or solve something
-                        that's been bugging me.
-                    </p>
-
-                    <p>
-                        Outside of studying and coding, I stream gaming content on YouTube. It's something I enjoy
-                        doing and it's a nice break from everything else.
-                    </p>
-
-                    <p>
-                        I'm still learning — a lot — and I'm okay with that.
-                    </p>
-                </section>
-
-
-
-
-                <!--
-          - service
-        -->
-
-                <section class="service">
-
-                    <h3 class="h3 service-title">What i'm doing</h3>
-
-                    <ul class="service-list">
-
-                        <li class="service-item">
-                            <div class="service-icon-box">
-                                <img src="./assets/images/icon-design.svg" alt="studying icon" width="40">
-                            </div>
-                            <div class="service-content-box">
-                                <h4 class="h4 service-item-title">Studying Class 12</h4>
-                                <p class="service-item-text">
-                                    Working through the Class 12 curriculum — physics is the part I actually look
-                                    forward to.
-                                </p>
-                            </div>
-                        </li>
-
-                        <li class="service-item">
-                            <div class="service-icon-box">
-                                <img src="./assets/images/icon-dev.svg" alt="python icon" width="40">
-                            </div>
-                            <div class="service-content-box">
-                                <h4 class="h4 service-item-title">Python Projects</h4>
-                                <p class="service-item-text">
-                                    Building small projects in Python — mostly to explore ideas or figure out
-                                    something that interests me.
-                                </p>
-                            </div>
-                        </li>
-
-                        <li class="service-item">
-                            <div class="service-icon-box">
-                                <img src="./assets/images/icon-design.svg" alt="physics icon" width="40">
-                            </div>
-                            <div class="service-content-box">
-                                <h4 class="h4 service-item-title">Exploring Physics</h4>
-                                <p class="service-item-text">
-                                    Going beyond the textbook to understand why things work the way they do —
-                                    not just how to solve the problems.
-                                </p>
-                            </div>
-                        </li>
-
-                        <li class="service-item">
-                            <div class="service-icon-box">
-                                <img src="./assets/images/icon-photo.svg" alt="streaming icon" width="40">
-                            </div>
-                            <div class="service-content-box">
-                                <h4 class="h4 service-item-title">Gaming on YouTube</h4>
-                                <p class="service-item-text">
-                                    Streaming gaming content on YouTube — something I enjoy doing in my
-                                    spare time.
-                                </p>
-                            </div>
-                        </li>
-
-                    </ul>
-
-
-                </section>
-
-
-            </article>
-
-
-
-            <article class="resume" data-page="resume">
-
-                <header>
-                    <h2 class="h2 article-title">Resume</h2>
-                </header>
-
-                <section class="timeline">
-
-                    <div class="title-wrapper">
-                        <div class="icon-box">
-                            <ion-icon name="book-outline"></ion-icon>
-                        </div>
-
-                        <h3 class="h3">Education</h3>
-                    </div>
-
-                    <ol class="timeline-list">
-
-                        <li class="timeline-item">
-
-                            <h4 class="h4 timeline-item-title">Mother Teresa Senior Secondary School, Bhopal</h4>
-
-                            <span>2025</span>
-
-                            <p class="timeline-text">
-                                Currently pursuing Class 11 with a focus on science. Preparing for JEE through the
-                                Arjuna batch by
-                                Physics Wallah
-                            </p>
-
-                        </li>
-
-                        <li class="timeline-item">
-
-                            <h4 class="h4 timeline-item-title">Maharishi Vidya Mandir-1, Jabalpur</h4>
-
-                            <span>2022 – 2024</span>
-
-                            <p class="timeline-text">
-                                Completed high school with CBSE curriculum. Developed core academic skills and deepened
-                                interest in
-                                technology and problem-solving.
-                            </p>
-
-                        </li>
-
-                        <li class="timeline-item">
-
-                            <h4 class="h4 timeline-item-title">Mother Teresa Senior Secondary School, Bhopal</h4>
-
-                            <span>2016 — 2022</span>
-
-                            <p class="timeline-text">
-                                Studied foundational subjects. (2-8 class)
-                            </p>
-
-                        </li>
-
-                    </ol>
-
-                </section>
-
-                <section class="timeline">
-
-                    <div class="title-wrapper">
-                        <div class="icon-box">
-                            <ion-icon name="book-outline"></ion-icon>
-                        </div>
-
-                        <h3 class="h3">Experience</h3>
-                    </div>
-
-                    <ol class="timeline-list">
-
-                        <li class="timeline-item">
-
-                            <h4 class="h4 timeline-item-title">🛠️ Tech Support & Volunteering</h4>
-
-                            <span>2020 - Present</span>
-
-                            <p class="timeline-text">
-                                Helping friends, classmates, and family with basic tech setups, software
-                                troubleshooting, system
-                                upgrades, and coding help. From fixing slow PCs to guiding peers through coding logic —
-                                always ready to
-                                make tech less frustrating and more fun.
-
-
-                            </p>
-
-                        </li>
-
-                        <li class="timeline-item">
-
-                            <h4 class="h4 timeline-item-title">🎮 Minecraft Server Hosting</h4>
-
-                            <span>2023 - Present</span>
-
-                            <p class="timeline-text">
-                                Set up and managed private Minecraft servers to play with friends. Handled server
-                                configuration,
-                                plugins, port forwarding, and basic system optimization — blending fun with learning
-                                through real-time
-                                problem-solving.
-
-
-                            </p>
-
-                        </li>
-
-                        <li class="timeline-item">
-
-                            <h4 class="h4 timeline-item-title">💻 Personal Projects</h4>
-
-                            <span>2022 – Present</span>
-
-                            <p class="timeline-text">
-                                Built and deployed web projects using HTML, CSS, JS, and Python. Explored GitHub Pages,
-                                Docker setup for
-                                Kali Linux, and created local test environments.
-                            </p>
-
-                        </li>
-
-                    </ol>
-
-                </section>
-
-                <section class="skill">
-
-                    <h3 class="h3 skills-title">My score in High School</h3>
-
-                    <ul class="skills-list content-card">
-
-                        <li class="skills-item">
-
-                            <div class="title-wrapper">
-                                <h5 class="h5">Science</h5>
-                                <data value="85">85%</data>
-                            </div>
-
-                            <div class="skill-progress-bg">
-                                <div class="skill-progress-fill" style="width: 85%;"></div>
-                            </div>
-
-                        </li>
-
-                        <li class="skills-item">
-
-                            <div class="title-wrapper">
-                                <h5 class="h5">mathematics </h5>
-                                <data value="82">82%</data>
-                            </div>
-
-                            <div class="skill-progress-bg">
-                                <div class="skill-progress-fill" style="width: 82%;"></div>
-                            </div>
-
-                        </li>
-
-                        <li class="skills-item">
-
-                            <div class="title-wrapper">
-                                <h5 class="h5">Hindi</h5>
-                                <data value="84">84%</data>
-                            </div>
-
-                            <div class="skill-progress-bg">
-                                <div class="skill-progress-fill" style="width: 84%;"></div>
-                            </div>
-
-                        </li>
-
-                        <li class="skills-item">
-
-                            <div class="title-wrapper">
-                                <h5 class="h5">Social science</h5>
-                                <data value="73">73%</data>
-                            </div>
-
-                            <div class="skill-progress-bg">
-                                <div class="skill-progress-fill" style="width: 73%;"></div>
-                            </div>
-
-                        </li>
-                        <li class="skills-item">
-
-                            <div class="title-wrapper">
-                                <h5 class="h5">English</h5>
-                                <data value="76">76%</data>
-                            </div>
-
-                            <div class="skill-progress-bg">
-                                <div class="skill-progress-fill" style="width: 76%;"></div>
-                            </div>
-
-                        </li>
-
-                    </ul>
-
-                </section>
-
-            </article>
-
-
-
-
-
-            <!--
-        - #PORTFOLIO
-      -->
-
-            <article class="portfolio" data-page="portfolio">
-
-                <header>
-                    <h2 class="h2 article-title">Portfolio</h2>
-                </header>
-
-                <section class="projects">
-
-                    <ul class="filter-list">
-
-                        <li class="filter-item">
-                            <button class="active" data-filter-btn>All</button>
-                        </li>
-
-                        <li class="filter-item">
-                            <button data-filter-btn>chess</button>
-                        </li>
-
-                        <li class="filter-item">
-                            <button data-filter-btn>photos</button>
-                        </li>
-
-                        <li class="filter-item">
-                            <button data-filter-btn>Web development</button>
-                        </li>
-
-                    </ul>
-
-                    <div class="filter-select-box">
-
-                        <button class="filter-select" data-select>
-
-                            <div class="select-value" data-selecct-value>Select category</div>
-
-                            <div class="select-icon">
-                                <ion-icon name="chevron-down"></ion-icon>
-                            </div>
-
-                        </button>
-
-                        <ul class="select-list">
-
-                            <li class="select-item">
-                                <button data-select-item>All</button>
-                            </li>
-
-                            <li class="select-item">
-                                <button data-select-item>chess</button>
-                            </li>
-
-                            <li class="select-item">
-                                <button data-select-item>photos</button>
-                            </li>
-
-                            <li class="select-item">
-                                <button data-select-item>Web development</button>
-                            </li>
-
-                        </ul>
-
-                    </div>
-
-                    <ul class="project-list">
-
-                        <li class="project-item  active" data-filter-item data-category="web development">
-                            <a href="https://httpssh.github.io/DN/">
-
-                                <figure class="project-img">
-                                    <div class="project-item-icon-box">
-                                        <ion-icon name="eye-outline"></ion-icon>
-                                    </div>
-
-                                    <img src="https://iili.io/F5qeBZG.jpg" alt="Death note" loading="lazy">
-
-                                </figure>
-
-                                <h3 class="project-title">Death note</h3>
-
-                                <p class="project-category">Web development</p>
-
-                            </a>
-                        </li>
-                        <li class="project-item  active" data-filter-item data-category="chess">
-                            <a href="https://www.chess.com/game/live/144814767123?move=0">
-
-                                <figure class="project-img">
-                                    <div class="project-item-icon-box">
-                                        <ion-icon name="eye-outline"></ion-icon>
-                                    </div>
-
-                                    <img src="https://iili.io/FR6mkKJ.png" alt="Best Bullet match chess game" loading="lazy">
-
-                                </figure>
-
-                                <h3 class="project-title">Best Bullet match</h3>
-
-                                <p class="project-category">Chess</p>
-
-                            </a>
-                        </li>
-                        <li class="project-item  active" data-filter-item data-category="photos">
-                            <a href="https://iili.io/FRPdQf9.jpg" data-lightbox-item>
-
-                                <figure class="project-img">
-                                    <div class="project-item-icon-box">
-                                        <ion-icon name="eye-outline"></ion-icon>
-                                    </div>
-
-                                    <img src="https://iili.io/FRPdQf9.jpg" alt="Blue Sky photo" loading="lazy">
-
-                                </figure>
-
-                                <h3 class="project-title">Blue Sky</h3>
-
-                                <p class="project-category">photo</p>
-
-                            </a>
-                        </li>
-                        <li class="project-item  active" data-filter-item data-category="photos">
-                            <a href="https://iili.io/FRPIY7V.jpg" data-lightbox-item>
-
-                                <figure class="project-img">
-                                    <div class="project-item-icon-box">
-                                        <ion-icon name="eye-outline"></ion-icon>
-                                    </div>
-
-                                    <img src="https://iili.io/FRPIY7V.jpg" alt="Aeroplane photo" loading="lazy">
-
-                                </figure>
-
-                                <h3 class="project-title">Aeroplane</h3>
-
-                                <p class="project-category">photo</p>
-
-                            </a>
-                        </li>
-                        <li class="project-item  active" data-filter-item data-category="photos">
-                            <a href="https://iili.io/FRPR4V9.jpg" data-lightbox-item>
-
-                                <figure class="project-img">
-                                    <div class="project-item-icon-box">
-                                        <ion-icon name="eye-outline"></ion-icon>
-                                    </div>
-
-                                    <img src="https://iili.io/FRPR4V9.jpg" alt="White & black photo" loading="lazy">
-
-                                </figure>
-
-                                <h3 class="project-title">White & black</h3>
-
-                                <p class="project-category">photo</p>
-
-                            </a>
-                        </li>
-
-
-
-
-                    </ul>
-
-                </section>
-
-            </article>
-
-
-
-
-
-            <!--
-        - #BLOG
-      -->
-
-            <article class="blog" data-page="blog">
-
-                <header>
-                    <h2 class="h2 article-title">Blog</h2>
-                </header>
-
-                <section class="blog-posts">
-
-                    <ul class="blog-posts-list">
-
-                        <li class="blog-post-item">
-                            <a href="Pythagoras_Theorem.html">
-
-                                <figure class="blog-banner-box">
-                                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/d/d2/Pythagorean.svg/250px-Pythagorean.svg.png"
-                                        alt="Pythagorean theorem diagram" loading="lazy">
-                                </figure>
-
-                                <div class="blog-content">
-
-                                    <div class="blog-meta">
-                                        <p class="blog-category">Math</p>
-
-                                        <span class="dot"></span>
-
-                                        <time datetime="2025-29-06">June 29, 2025</time>
-                                    </div>
-
-                                    <h3 class="h3 blog-item-title">Pythagorean Theorem</h3>
-
-                                    <p class="blog-text">
-                                        The Pythagoras Theorem is one of the most fundamental concepts in geometry.
-                                    </p>
-
-                                </div>
-
-                            </a>
-                        </li>
-
-
-                    </ul>
-
-                </section>
-
-            </article>
-
-
-
-
-
-            <!--
-        - #CONTACT
-      -->
-
-            <article class="contact" data-page="contact">
-
-                <header>
-                    <h2 class="h2 article-title">Contact</h2>
-                </header>
-
-                <!-- Map Embed -->
-                <section class="mapbox" data-mapbox>
-                    <figure>
-                        <iframe
-                            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d234700.3459558481!2d77.2410752057032!3d23.199639469272157!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x397c428f8fd68fbd%3A0x2155716d572d4f8!2sBhopal%2C%20Madhya%20Pradesh!5e0!3m2!1sen!2sin!4v1751141832396!5m2!1sen!2sin%22%20width=%22600%22%20height=%22450%22%20style=%22border:0;%22%20allowfullscreen=%22%22%20loading=%22lazy%22%20referrerpolicy=%22no-referrer-when-downgrade%22%3E%3C/iframe%3E"
-                            width="100%" height="300" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
-                    </figure>
-                </section>
-
-                <!-- Contact Form -->
-                <section class="contact-form">
-                    <h3 class="h3 form-title">Contact Form</h3>
-
-                    <form action="https://formspree.io/f/mgvyrqky" method="POST" class="form" data-form>
-
-                        <input type="hidden" name="_captcha" value="false">
-
-
-                        <div class="input-wrapper">
-                            <input type="text" name="fullname" class="form-input" placeholder="Full name" required
-                                data-form-input>
-
-                            <input type="email" name="email" class="form-input" placeholder="Email address" required
-                                data-form-input>
-                        </div>
-
-                        <textarea name="message" class="form-input" placeholder="Your Message" required
-                            data-form-input></textarea>
-
-                        <button class="form-btn" type="submit" disabled data-form-btn>
-                            <ion-icon name="paper-plane"></ion-icon>
-                            <span>Send Message</span>
-                        </button>
-
-                    </form>
-                </section>
-
-            </article>
-
-
+<body id="top">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="shell site-header">
+    <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">S.</span> Shivam</a>
+    <nav aria-label="Main navigation">
+      <a href="#work">Work</a><a href="blog/index.html">Blog</a><a href="#photography">Photos</a><a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <main id="main" class="shell" tabindex="-1">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="dot" aria-hidden="true"></span> Student · Bhopal, India</p>
+        <h1 id="hero-title">Hi, I’m Shivam.<br><em>I like figuring things out.</em></h1>
+        <p class="lede">I’m a Class 12 student. I build small Python projects and like spending time with a physics problem until the idea actually clicks.</p>
+        <div class="hero-actions">
+          <a class="button" href="#work">Explore my work <span aria-hidden="true">↓</span></a>
+          <a class="text-link" href="#about">More about me <span aria-hidden="true">↗</span></a>
         </div>
+      </div>
+      <a class="hero-note" href="blog/index.html">
+        <span class="note-top eyebrow"><span>Shivam’s blog</span><span aria-hidden="true">↗</span></span>
+        <span class="note-title">Field<br><em>notes.</em></span>
+        <span class="note-bottom">Stories, projects, and things I’m learning</span>
+      </a>
+    </section>
 
+    <section id="work" class="chapter" aria-labelledby="work-title">
+      <div class="section-heading"><p class="eyebrow">01 / Portfolio</p><h2 id="work-title">Selected work</h2></div>
+      <div class="featured-work">
+        <article class="work-item">
+          <a href="https://httpssh.github.io/DN/" class="work-link">
+            <div class="work-art death-art" aria-hidden="true"><span class="art-tag">Web project / 01</span><span class="death-type">Death<br><i>Note.</i></span></div>
+            <div class="work-info"><div><h3>Death Note</h3><p>A fan project for the web.</p></div><span class="arrow" aria-hidden="true">↗</span></div>
+          </a>
+        </article>
 
-        <!--
-      - #LIGHTBOX
-      - shows a full-size preview when a portfolio photo is clicked
-    -->
+      </div>
+    </section>
 
-        <div class="modal-container" data-modal-container>
+    <section id="about" class="chapter two-col" aria-labelledby="about-title">
+      <div class="section-heading"><p class="eyebrow">02 / About</p><h2 id="about-title">Beyond the textbook</h2></div>
+      <div class="about-copy">
+        <p>Physics is the subject I look forward to most. The same curiosity got me into programming: if something bugs me or I want to understand it better, I try building a small project around it.</p>
+        <p>Outside of class, I stream games on YouTube, play bullet chess, and help friends and family troubleshoot their computers.</p>
+        <details id="resume">
+          <summary>Education &amp; experience</summary>
+          <dl class="timeline">
+            <div><dt>Mother Teresa Senior Secondary School, Bhopal</dt><dd>2025 · Class 11 science and JEE preparation.</dd></div>
+            <div><dt>Maharishi Vidya Mandir-1, Jabalpur</dt><dd>2022–2024 · CBSE schooling.</dd></div>
+            <div><dt>Mother Teresa Senior Secondary School, Bhopal</dt><dd>2016–2022 · Earlier schooling.</dd></div>
+            <div><dt>Personal projects &amp; tech support</dt><dd>Built small projects in Python and for the web, hosted private Minecraft servers, and helped people with everyday tech problems.</dd></div>
+          </dl>
+        </details>
+      </div>
+    </section>
 
-            <div class="overlay" data-overlay></div>
+    <section id="photography" class="chapter" aria-labelledby="photo-title">
+      <div class="section-heading"><p class="eyebrow">03 / Gallery</p><h2 id="photo-title">Photography</h2></div>
+      <!-- GALLERY_START -->
+      <p class="empty-state">No photos yet.</p>
+      <!-- GALLERY_END -->
+    </section>
 
-            <section class="lightbox-modal">
+    <section class="chapter two-col" aria-labelledby="spare-title">
+      <div class="section-heading"><p class="eyebrow">04 / Interests</p><h2 id="spare-title">In my spare time</h2></div>
+      <div class="interest-list">
+        <a class="interest" href="https://www.chess.com/game/live/144814767123?move=0"><span><strong>My best bullet match</strong><small>Replay on Chess.com</small></span><span class="arrow" aria-hidden="true">↗</span></a>
 
-                <button class="modal-close-btn" data-modal-close-btn>
-                    <ion-icon name="close-outline"></ion-icon>
-                </button>
+      </div>
+    </section>
 
-                <div class="lightbox-img-wrapper">
-                    <img src="" alt="" data-modal-img>
-                </div>
-
-                <h4 class="h3 lightbox-title" data-modal-title></h4>
-
-            </section>
-
+    <section id="contact" class="chapter two-col contact" aria-labelledby="contact-title">
+      <div class="section-heading">
+        <p class="eyebrow">05 / Contact</p><h2 id="contact-title">Say hello.</h2>
+        <p>Have a question about one of my projects, or something I should check out?</p>
+        <a class="text-link" href="mailto:stopper1110@gmail.com">Email me <span aria-hidden="true">↗</span></a>
+      </div>
+      <form action="https://formspree.io/f/mgvyrqky" method="post" class="contact-form">
+        <div class="form-row">
+          <label for="full-name">Name<input id="full-name" name="fullname" autocomplete="name" required></label>
+          <label for="email">Email<input id="email" name="email" type="email" autocomplete="email" required></label>
         </div>
+        <label for="message">Message<textarea id="message" name="message" rows="4" required></textarea></label>
+        <button class="button" type="submit">Send message <span aria-hidden="true">↗</span></button>
+      </form>
+    </section>
+  </main>
 
-    </main>
-
-
-
-
-
-
-    <!--
-    - custom js link
-  -->
-    <script src="./assets/js/script.js"></script>
-
-    <!--
-    - ionicon link
-  -->
-    <script type="module" src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.esm.js"></script>
-    <script nomodule src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.js"></script>
-    <script>
-        document.querySelectorAll('a[href^="http"]').forEach(link => {
-            link.setAttribute('target', '_blank');
-            link.setAttribute('rel', 'noopener noreferrer');
-        });
-    </script>
-
-
-
+  <footer class="shell site-footer">
+    <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">S.</span> Shivam <span class="sr-only">— back to top</span></a>
+    <nav aria-label="Social links"><a href="https://github.com/httpssh">GitHub</a><a href="https://www.chess.com/member/shivam-1410">Chess.com</a><a href="https://www.instagram.com/shivammm.ptl/">Instagram</a><a href="https://x.com/Shivam_756">X</a></nav>
+  </footer>
 </body>
-
 </html>
