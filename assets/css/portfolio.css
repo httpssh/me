@@ -71,13 +71,13 @@ summary { padding-block: .8rem; cursor: pointer; color: var(--ink); font-weight:
 .photo-grid a:hover { outline: 1px solid var(--blue); outline-offset: 3px; }
 .photo-grid img { display: block; max-width: 100%; width: auto; height: auto; max-height: 13rem; object-fit: contain; image-orientation: from-image; }
 .photo-grid figcaption { border-bottom: 1px solid var(--line); padding: .55rem 0; color: var(--muted); overflow-wrap: anywhere; text-align: center; }
-.photo-viewer { position: fixed; inset: 0; width: 100%; height: 100%; height: 100dvh; max-width: none; max-height: none; border: 0; margin: 0; padding: 3.75rem 1rem 1rem; background: transparent; color: #fff; overflow: auto; }
-.photo-viewer[open] { display: grid; place-items: center; }
+.photo-viewer { position: fixed; inset: 0; width: 100%; height: 100%; height: 100dvh; max-width: none; max-height: none; border: 0; margin: 0; padding: 3.75rem 1rem 1rem; background: transparent; color: #fff; overflow: hidden; }
+.photo-viewer[open] { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; }
 .photo-viewer::backdrop { background: rgb(12 15 24 / 94%); }
 html:has(.photo-viewer[open]) { overflow: hidden; }
 .photo-viewer figure { margin: 0; min-width: 0; text-align: center; }
-.photo-viewer img { display: block; max-width: min(100%, 75rem); max-height: calc(100vh - 8rem); max-height: calc(100dvh - 8rem); width: auto; height: auto; margin-inline: auto; object-fit: contain; }
-.photo-viewer figcaption { padding-top: .7rem; overflow-wrap: anywhere; }
+.photo-viewer img { display: block; width: auto; height: auto; max-width: min(calc(100vw - 2rem), 75rem); max-height: calc(100vh - 8rem); max-height: calc(100dvh - 8rem); margin-inline: auto; object-fit: contain; }
+.photo-viewer figcaption { padding-top: .6rem; line-height: 1.25; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .viewer-close { position: fixed; top: max(.6rem, env(safe-area-inset-top)); right: max(.6rem, env(safe-area-inset-right)); z-index: 1; width: 46px; height: 46px; padding: 0; border: 1px solid #ddd; border-radius: 50%; background: #171b26; color: #fff; font: 1.75rem/1 var(--sans); cursor: pointer; }
 .viewer-close:focus-visible { outline-color: #fff; }
 .empty-state { color: var(--muted); margin-top: 1.5rem; padding: 1.2rem 1rem; border: 1px dashed var(--line); }
