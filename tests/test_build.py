@@ -67,6 +67,9 @@ class BuildTests(unittest.TestCase):
             groups = re.findall(r'<div class="hero-actions">(.*?)</div>', listing, re.S)
             self.assertTrue(groups)
             actions = groups[0]
+            invite = 'Subscribe to get an email when I publish a new post.'
+            self.assertIn(invite, listing)
+            self.assertLess(listing.index(invite), listing.index(actions))
             self.assertRegex(re.sub(r'<[^>]+>', '', actions), r'Back to home\s+←\s+Subscribe by email')
             self.assertLess(listing.index(actions), listing.index('<ul class="post-list">'))
             self.assertEqual(listing.count('Subscribe by email'), 1)

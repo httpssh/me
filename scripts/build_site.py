@@ -188,7 +188,7 @@ def build(source, output, author, issues):
     listing = '<ul class="post-list">' + '\n'.join(entries) + '</ul>' if entries else '<p class="empty-state">No posts yet.</p>'
     (blog / 'index.html').write_text(page('Blog', f'''    <section class="article blog-index">
       <p class="eyebrow">Field notes</p><h1>Blog</h1>
-      <p class="lede">Stories, projects, and things I’m learning.</p>
+      <p class="lede">Stories, projects, and things I’m learning. Subscribe to get an email when I publish a new post.</p>
       <div class="hero-actions">
         <a class="button" href="../">Back to home <span aria-hidden="true">←</span></a>
         <a class="button" href="{escape(EMAIL_SUBSCRIBE_URL)}" target="_blank" rel="noopener">Subscribe by email <span class="sr-only">(opens in a new tab)</span><span aria-hidden="true">↗</span></a>
