@@ -72,7 +72,6 @@ def page(title, content):
   <title>{escape(title)} — Shivam</title>
   <link rel="icon" href="../assets/images/portfolio.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../assets/images/app-192.png">
-  <link rel="manifest" href="../manifest.webmanifest">
   <link rel="stylesheet" href="../assets/css/portfolio.css?v=7">
 </head>
 <body>
@@ -99,7 +98,7 @@ def build(source, output, author, issues):
     for old_post in blog.glob('post-*.html'):
         old_post.unlink()
     for name in ('projects/index.html', 'assets/css/portfolio.css', 'assets/js/gallery.js', 'assets/images/portfolio.svg', PHOTO_PLACEHOLDER,
-                 'assets/images/app-192.png', 'assets/images/app-512.png', 'manifest.webmanifest'):
+                 'assets/images/app-192.png', 'assets/images/app-512.png'):
         target = output / name
         target.parent.mkdir(parents=True, exist_ok=True)
         copy2(source / name, target)

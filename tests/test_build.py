@@ -13,6 +13,19 @@ def issue(number, body, author='httpssh', state='open', **extra):
 
 
 class BuildTests(unittest.TestCase):
+    def test_site_keeps_shortcut_icon_without_advertising_installation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            build(ROOT, out, 'httpssh', [issue(3, '<!-- portfolio-blog -->\n\nA story')])
+            for path in ('index.html', 'projects/index.html', 'blog/index.html', 'blog/post-3.html'):
+                with self.subTest(path=path):
+                    html = (out / path).read_text()
+                    self.assertNotIn('rel="manifest"', html)
+                    self.assertNotIn('apple-mobile-web-app-capable', html)
+            self.assertFalse((out / 'manifest.webmanifest').exists())
+            self.assertIn('rel="apple-touch-icon" href="assets/images/app-192.png"', (out / 'index.html').read_text())
+            self.assertTrue((out / 'assets/images/app-192.png').is_file())
+
     def test_navigation_uses_directory_urls_for_home_and_blog(self):
         from urllib.parse import urljoin
         import re
