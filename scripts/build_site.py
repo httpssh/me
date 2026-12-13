@@ -189,14 +189,11 @@ def build(source, output, author, issues):
     (blog / 'index.html').write_text(page('Blog', f'''    <section class="article blog-index">
       <p class="eyebrow">Field notes</p><h1>Blog</h1>
       <p class="lede">Stories, projects, and things I’m learning.</p>
-      <div class="hero-actions"><a class="button" href="../">Back to home <span aria-hidden="true">←</span></a></div>
+      <div class="hero-actions">
+        <a class="button" href="../">Back to home <span aria-hidden="true">←</span></a>
+        <a class="button" href="{escape(EMAIL_SUBSCRIBE_URL)}" target="_blank" rel="noopener">Subscribe by email <span class="sr-only">(opens in a new tab)</span><span aria-hidden="true">↗</span></a>
+      </div>
       {listing}
-      <section class="chapter" id="subscribe" aria-labelledby="subscribe-title">
-        <h2 id="subscribe-title">Get new posts by email</h2>
-        <div class="hero-actions">
-          <a class="button" href="{escape(EMAIL_SUBSCRIBE_URL)}" target="_blank" rel="noopener">Subscribe by email <span class="sr-only">(opens in a new tab)</span><span aria-hidden="true">↗</span></a>
-        </div>
-      </section>
     </section>'''), encoding='utf-8')
 
 

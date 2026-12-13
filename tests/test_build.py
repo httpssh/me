@@ -56,6 +56,21 @@ class BuildTests(unittest.TestCase):
             self.assertEqual(parse_qs(url.query), {'subscribe': ['https://httpssh.github.io/me/blog/feed.xml']})
             self.assertNotIn('On Blogtrottr, paste', listing)
 
+    def test_blog_shows_subscription_next_to_home_before_posts(self):
+        import re
+
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            story = '<!-- portfolio-blog -->\n\nA story'
+            build(ROOT, out, 'httpssh', [issue(3, story), issue(4, story)])
+            listing = (out / 'blog/index.html').read_text()
+            groups = re.findall(r'<div class="hero-actions">(.*?)</div>', listing, re.S)
+            self.assertTrue(groups)
+            actions = groups[0]
+            self.assertRegex(re.sub(r'<[^>]+>', '', actions), r'Back to home\s+←\s+Subscribe by email')
+            self.assertLess(listing.index(actions), listing.index('<ul class="post-list">'))
+            self.assertEqual(listing.count('Subscribe by email'), 1)
+
     def test_site_keeps_shortcut_icon_without_advertising_installation(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp)
