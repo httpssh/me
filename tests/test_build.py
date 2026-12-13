@@ -40,6 +40,7 @@ class BuildTests(unittest.TestCase):
 
     def test_blog_exposes_email_subscription_and_rss(self):
         import re
+        from urllib.parse import parse_qs, urlsplit
 
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp)
@@ -50,9 +51,10 @@ class BuildTests(unittest.TestCase):
             self.assertNotIn('>RSS feed</a>', listing)
             button = re.search(r'<a class="button" href="([^"]+)" target="_blank" rel="noopener">Subscribe by email', listing)
             self.assertIsNotNone(button)
-            self.assertEqual(button[1] if button else '', 'https://blogtrottr.com/')
-            self.assertIn('<code>https://httpssh.github.io/me/blog/</code>', listing)
-            self.assertIn('As soon as possible', listing)
+            url = urlsplit(button[1] if button else '')
+            self.assertEqual((url.scheme, url.netloc, url.path), ('https', 'blogtrottr.com', '/'))
+            self.assertEqual(parse_qs(url.query), {'subscribe': ['https://httpssh.github.io/me/blog/feed.xml']})
+            self.assertNotIn('On Blogtrottr, paste', listing)
 
     def test_site_keeps_shortcut_icon_without_advertising_installation(self):
         with tempfile.TemporaryDirectory() as tmp:
