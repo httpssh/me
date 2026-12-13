@@ -21,6 +21,8 @@ Only open posts written by the repository owner using the blog template are incl
 
 [Official GitHub file attachment instructions](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/attaching-files)
 
+The same build updates the public RSS feed at `/me/blog/feed.xml`. The blog’s **Subscribe by email** button opens Feedrabbit with this feed selected. Feedrabbit handles readers’ addresses, delivery, and unsubscribing; the portfolio does not collect email addresses. Each issue has a stable feed ID, so publish a new issue for a new post rather than editing an existing one to announce something new.
+
 ## Add photos
 
 In the repository, open `photos/`, choose **Add file → Upload files**, and commit the upload to `main`. The gallery picks up JPG, PNG, WebP, AVIF, and GIF files directly in this folder. Name each file with a short descriptive phrase; the filename (without the extension) becomes the caption and alt text. The site build automatically generates WebP thumbnails (up to 640 pixels on the longest side); there is nothing extra to upload. The thumbnails retain the original proportions and use a still preview for animations. Clicking a thumbnail opens the unchanged original, including any embedded metadata, so remove location metadata before uploading if you don’t want it public.

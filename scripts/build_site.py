@@ -1,6 +1,7 @@
 """Build the portfolio and public blog as static HTML."""
 import argparse
-from datetime import date
+from datetime import date, datetime, timezone
+from email.utils import format_datetime
 from hashlib import sha256
 from html import escape
 from html.parser import HTMLParser
@@ -13,10 +14,14 @@ from shutil import copy2
 import sys
 from urllib.parse import quote, urlencode, urlsplit
 from urllib.request import Request, urlopen
+from xml.etree import ElementTree
 
 from PIL import Image, ImageOps
 
 MARKER = '<!-- portfolio-blog -->'
+BLOG_URL = 'https://httpssh.github.io/me/blog/'
+FEED_URL = BLOG_URL + 'feed.xml'
+EMAIL_SUBSCRIBE_URL = 'https://feedrabbit.com/subscriptions/new?' + urlencode({'url': FEED_URL})
 PHOTO_TYPES = {'.jpg', '.jpeg', '.png', '.webp', '.avif', '.gif'}
 PHOTO_PLACEHOLDER = 'assets/images/photo-preview-unavailable.svg'
 IMAGE_TOKEN = re.compile(r'!\[([^\]\n]*)\]\(([^\s()]+)\)|<img\b[^>]*>', re.I)
@@ -72,6 +77,7 @@ def page(title, content):
   <title>{escape(title)} — Shivam</title>
   <link rel="icon" href="../assets/images/portfolio.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../assets/images/app-192.png">
+  <link rel="alternate" type="application/rss+xml" title="Shivam’s blog" href="feed.xml">
   <link rel="stylesheet" href="../assets/css/portfolio.css?v=7">
 </head>
 <body>
@@ -143,6 +149,12 @@ def build(source, output, author, issues):
     (output / 'index.html').write_text(home, encoding='utf-8')
 
     entries = []
+    rss = ElementTree.Element('rss', {'version': '2.0', 'xmlns:atom': 'http://www.w3.org/2005/Atom'})
+    channel = ElementTree.SubElement(rss, 'channel')
+    ElementTree.SubElement(channel, 'title').text = 'Shivam’s blog'
+    ElementTree.SubElement(channel, 'link').text = BLOG_URL
+    ElementTree.SubElement(channel, 'description').text = 'Stories, projects, and things I’m learning.'
+    ElementTree.SubElement(channel, 'atom:link', href=FEED_URL, rel='self', type='application/rss+xml')
     for issue in sorted(issues, key=lambda item: item['number'], reverse=True):
         raw = (issue.get('body') or '').strip()
         if ('pull_request' in issue or issue['state'] != 'open' or issue['user']['login'].casefold() != author.casefold()
@@ -158,18 +170,33 @@ def build(source, output, author, issues):
         time = f'<time class="eyebrow" datetime="{posted.isoformat()}">{shown}</time>'
         link = f'post-{number}.html'
         entries.append(f'<li><a href="{link}">{time}<h2>{escape(title)}</h2><span class="arrow" aria-hidden="true">↗</span></a></li>')
+        item = ElementTree.SubElement(channel, 'item')
+        ElementTree.SubElement(item, 'title').text = title
+        ElementTree.SubElement(item, 'link').text = BLOG_URL + link
+        ElementTree.SubElement(item, 'guid').text = BLOG_URL + link
+        published = datetime.fromisoformat(issue['created_at']).astimezone(timezone.utc)
+        ElementTree.SubElement(item, 'pubDate').text = format_datetime(published, usegmt=True)
         article = f'''    <article class="article">
       <a class="text-link" href="./">← All posts</a>
       <header>{time}<h1>{escape(title)}</h1></header>
       <div class="post-body">{body_html(story)}</div>
     </article>'''
         (blog / link).write_text(page(title, article), encoding='utf-8')
+    ElementTree.ElementTree(rss).write(blog / 'feed.xml', encoding='utf-8', xml_declaration=True)
     listing = '<ul class="post-list">' + '\n'.join(entries) + '</ul>' if entries else '<p class="empty-state">No posts yet.</p>'
     (blog / 'index.html').write_text(page('Blog', f'''    <section class="article blog-index">
       <p class="eyebrow">Field notes</p><h1>Blog</h1>
       <p class="lede">Stories, projects, and things I’m learning.</p>
       <div class="hero-actions"><a class="button" href="../">Back to home <span aria-hidden="true">←</span></a></div>
       {listing}
+      <section class="chapter" id="subscribe" aria-labelledby="subscribe-title">
+        <h2 id="subscribe-title">Get new posts by email</h2>
+        <p>Feedrabbit handles subscriptions and sends new posts to your inbox. You can unsubscribe anytime.</p>
+        <div class="hero-actions">
+          <a class="button" href="{escape(EMAIL_SUBSCRIBE_URL)}">Subscribe by email <span aria-hidden="true">↗</span></a>
+          <a class="text-link" href="feed.xml">RSS feed</a>
+        </div>
+      </section>
     </section>'''), encoding='utf-8')
 
 

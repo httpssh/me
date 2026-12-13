@@ -13,6 +13,44 @@ def issue(number, body, author='httpssh', state='open', **extra):
 
 
 class BuildTests(unittest.TestCase):
+    def test_feed_contains_only_published_posts_with_stable_links(self):
+        from xml.etree import ElementTree
+
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            story = '<!-- portfolio-blog -->\n\nSome text & a <tag>'
+            build(ROOT, out, 'httpssh', [issue(3, story), issue(4, story, 'visitor'),
+                  issue(5, story, state='closed'), issue(6, story, pull_request={}),
+                  issue(7, 'not a blog post'), issue(8, '<!-- portfolio-blog -->')])
+            feed = ElementTree.parse(out / 'blog/feed.xml').getroot()
+            self.assertEqual(feed.get('version'), '2.0')
+            item, = feed.findall('channel/item')
+            url = 'https://httpssh.github.io/me/blog/post-3.html'
+            self.assertEqual(item.findtext('link'), url)
+            self.assertEqual(item.findtext('guid'), url)
+            self.assertEqual(item.findtext('title'), 'A <new> story')
+            self.assertEqual(item.findtext('pubDate'), 'Tue, 01 Sep 2026 10:00:00 GMT')
+            self.assertTrue((out / 'blog/post-3.html').is_file())
+            build(ROOT, out, 'httpssh', [])
+            self.assertEqual(ElementTree.parse(out / 'blog/feed.xml').findall('channel/item'), [])
+
+    def test_blog_exposes_email_subscription_and_rss(self):
+        import re
+        from urllib.parse import parse_qs, urlsplit
+
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            build(ROOT, out, 'httpssh', [])
+            listing = (out / 'blog/index.html').read_text()
+            self.assertIn('type="application/rss+xml"', listing)
+            self.assertIn('href="feed.xml"', listing)
+            button = re.search(r'<a class="button" href="([^"]+)">Subscribe by email', listing)
+            self.assertIsNotNone(button)
+            target = urlsplit(button[1] if button else '')
+            self.assertEqual((target.scheme, target.netloc, target.path),
+                             ('https', 'feedrabbit.com', '/subscriptions/new'))
+            self.assertEqual(parse_qs(target.query), {'url': ['https://httpssh.github.io/me/blog/feed.xml']})
+
     def test_site_keeps_shortcut_icon_without_advertising_installation(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp)
