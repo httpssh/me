@@ -193,8 +193,7 @@ def build(source, output, author, issues):
         <h2 id="subscribe-title">Get new posts by email</h2>
         <p>Feedrabbit handles subscriptions and sends new posts to your inbox. You can unsubscribe anytime.</p>
         <div class="hero-actions">
-          <a class="button" href="{escape(EMAIL_SUBSCRIBE_URL)}">Subscribe by email <span aria-hidden="true">↗</span></a>
-          <a class="text-link" href="feed.xml">RSS feed</a>
+          <a class="button" href="{escape(EMAIL_SUBSCRIBE_URL)}" target="_blank" rel="noopener">Subscribe by email <span class="sr-only">(opens in a new tab)</span><span aria-hidden="true">↗</span></a>
         </div>
       </section>
     </section>'''), encoding='utf-8')

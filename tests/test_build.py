@@ -43,8 +43,9 @@ class BuildTests(unittest.TestCase):
             build(ROOT, out, 'httpssh', [])
             listing = (out / 'blog/index.html').read_text()
             self.assertIn('type="application/rss+xml"', listing)
-            self.assertIn('href="feed.xml"', listing)
-            button = re.search(r'<a class="button" href="([^"]+)">Subscribe by email', listing)
+            self.assertIn('type="application/rss+xml" title="Shivam’s blog" href="feed.xml"', listing)
+            self.assertNotIn('>RSS feed</a>', listing)
+            button = re.search(r'<a class="button" href="([^"]+)" target="_blank" rel="noopener">Subscribe by email', listing)
             self.assertIsNotNone(button)
             target = urlsplit(button[1] if button else '')
             self.assertEqual((target.scheme, target.netloc, target.path),
