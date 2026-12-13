@@ -21,7 +21,7 @@ from PIL import Image, ImageOps
 MARKER = '<!-- portfolio-blog -->'
 BLOG_URL = 'https://httpssh.github.io/me/blog/'
 FEED_URL = BLOG_URL + 'feed.xml'
-EMAIL_SUBSCRIBE_URL = 'https://feedrabbit.com/subscriptions/new?' + urlencode({'url': FEED_URL})
+WEBSUB_HUB = 'https://pubsubhubbub.appspot.com/'
 PHOTO_TYPES = {'.jpg', '.jpeg', '.png', '.webp', '.avif', '.gif'}
 PHOTO_PLACEHOLDER = 'assets/images/photo-preview-unavailable.svg'
 IMAGE_TOKEN = re.compile(r'!\[([^\]\n]*)\]\(([^\s()]+)\)|<img\b[^>]*>', re.I)
@@ -155,6 +155,7 @@ def build(source, output, author, issues):
     ElementTree.SubElement(channel, 'link').text = BLOG_URL
     ElementTree.SubElement(channel, 'description').text = 'Stories, projects, and things I’m learning.'
     ElementTree.SubElement(channel, 'atom:link', href=FEED_URL, rel='self', type='application/rss+xml')
+    ElementTree.SubElement(channel, 'atom:link', href=WEBSUB_HUB, rel='hub')
     for issue in sorted(issues, key=lambda item: item['number'], reverse=True):
         raw = (issue.get('body') or '').strip()
         if ('pull_request' in issue or issue['state'] != 'open' or issue['user']['login'].casefold() != author.casefold()
@@ -191,9 +192,9 @@ def build(source, output, author, issues):
       {listing}
       <section class="chapter" id="subscribe" aria-labelledby="subscribe-title">
         <h2 id="subscribe-title">Get new posts by email</h2>
-        <p>Feedrabbit handles subscriptions and sends new posts to your inbox. You can unsubscribe anytime.</p>
+        <p>On Blogtrottr, paste <code>{BLOG_URL}</code> into “Feed URL,” enter your email, and choose “As soon as possible.” Confirm the subscription from your inbox.</p>
         <div class="hero-actions">
-          <a class="button" href="{escape(EMAIL_SUBSCRIBE_URL)}" target="_blank" rel="noopener">Subscribe by email <span class="sr-only">(opens in a new tab)</span><span aria-hidden="true">↗</span></a>
+          <a class="button" href="https://blogtrottr.com/" target="_blank" rel="noopener">Subscribe by email <span class="sr-only">(opens in a new tab)</span><span aria-hidden="true">↗</span></a>
         </div>
       </section>
     </section>'''), encoding='utf-8')

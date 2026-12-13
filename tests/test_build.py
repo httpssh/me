@@ -24,6 +24,10 @@ class BuildTests(unittest.TestCase):
                   issue(7, 'not a blog post'), issue(8, '<!-- portfolio-blog -->')])
             feed = ElementTree.parse(out / 'blog/feed.xml').getroot()
             self.assertEqual(feed.get('version'), '2.0')
+            atom = '{http://www.w3.org/2005/Atom}'
+            links = {node.get('rel'): node.get('href') for node in feed.findall(f'channel/{atom}link')}
+            self.assertEqual(links, {'self': 'https://httpssh.github.io/me/blog/feed.xml',
+                                     'hub': 'https://pubsubhubbub.appspot.com/'})
             item, = feed.findall('channel/item')
             url = 'https://httpssh.github.io/me/blog/post-3.html'
             self.assertEqual(item.findtext('link'), url)
@@ -36,7 +40,6 @@ class BuildTests(unittest.TestCase):
 
     def test_blog_exposes_email_subscription_and_rss(self):
         import re
-        from urllib.parse import parse_qs, urlsplit
 
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp)
@@ -47,10 +50,9 @@ class BuildTests(unittest.TestCase):
             self.assertNotIn('>RSS feed</a>', listing)
             button = re.search(r'<a class="button" href="([^"]+)" target="_blank" rel="noopener">Subscribe by email', listing)
             self.assertIsNotNone(button)
-            target = urlsplit(button[1] if button else '')
-            self.assertEqual((target.scheme, target.netloc, target.path),
-                             ('https', 'feedrabbit.com', '/subscriptions/new'))
-            self.assertEqual(parse_qs(target.query), {'url': ['https://httpssh.github.io/me/blog/feed.xml']})
+            self.assertEqual(button[1] if button else '', 'https://blogtrottr.com/')
+            self.assertIn('<code>https://httpssh.github.io/me/blog/</code>', listing)
+            self.assertIn('As soon as possible', listing)
 
     def test_site_keeps_shortcut_icon_without_advertising_installation(self):
         with tempfile.TemporaryDirectory() as tmp:

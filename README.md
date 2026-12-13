@@ -21,7 +21,7 @@ Only open posts written by the repository owner using the blog template are incl
 
 [Official GitHub file attachment instructions](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/attaching-files)
 
-The same build updates the public RSS feed at `/me/blog/feed.xml`. The blog’s **Subscribe by email** button opens Feedrabbit with this feed selected. Feedrabbit handles readers’ addresses, delivery, and unsubscribing; the portfolio does not collect email addresses. Each issue has a stable feed ID, so publish a new issue for a new post rather than editing an existing one to announce something new.
+The same build updates the public RSS feed at `/me/blog/feed.xml`. After the live feed matches the build, the Pages workflow notifies a WebSub hub so services such as Blogtrottr can pick up new posts without waiting for a scheduled check. The blog’s **Subscribe by email** button opens Blogtrottr, which handles email confirmation, delivery, and unsubscribing. The portfolio does not collect email addresses. Each issue has a stable feed ID, so publish a new issue for a new post rather than editing an existing one to announce something new.
 
 ## Add photos
 

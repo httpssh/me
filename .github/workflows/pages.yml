@@ -19,6 +19,8 @@ jobs:
     permissions:
       contents: read
       issues: read
+    outputs:
+      feed_sha256: ${{ steps.feed.outputs.sha256 }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -36,6 +38,9 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           AUTHOR: ${{ github.repository_owner }}
         run: python3 scripts/build_site.py --repo "$GITHUB_REPOSITORY" --owner "$AUTHOR"
+      - name: Record the generated feed checksum
+        id: feed
+        run: printf 'sha256=%s\n' "$(sha256sum _site/blog/feed.xml | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
@@ -51,3 +56,30 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+  notify:
+    needs: [build, deploy]
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - name: Notify the WebSub hub after the new feed goes live
+        env:
+          EXPECTED_SHA256: ${{ needs.build.outputs.feed_sha256 }}
+        shell: bash
+        run: |
+          feed_url='https://httpssh.github.io/me/blog/feed.xml'
+          [[ "$EXPECTED_SHA256" =~ ^[a-f0-9]{64}$ ]]
+          for attempt in {1..40}; do
+            if curl --fail --silent --show-error --max-time 8 --header 'Cache-Control: no-cache' \
+              --output "$RUNNER_TEMP/live-feed.xml" "$feed_url" &&
+              printf '%s  %s\n' "$EXPECTED_SHA256" "$RUNNER_TEMP/live-feed.xml" | sha256sum --check --status; then
+              status=$(curl --fail --silent --show-error --retry 3 --max-time 15 \
+                --data 'hub.mode=publish' --data-urlencode "hub.url=$feed_url" \
+                --output /dev/null --write-out '%{http_code}' 'https://pubsubhubbub.appspot.com/publish')
+              echo "WebSub hub returned HTTP $status"
+              [[ "$status" == 204 ]]
+              exit
+            fi
+            sleep 5
+          done
+          echo 'The published feed did not match this build; no WebSub notification was sent.' >&2
+          exit 1
