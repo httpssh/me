@@ -209,6 +209,46 @@ class BuildTests(unittest.TestCase):
             self.assertIn('href="../#work"', projects)
             self.assertIn('No posts yet', (out / 'blog/index.html').read_text())
 
+    def test_home_shows_three_photos_and_the_archive_adds_each_upload(self):
+        import re
+        from shutil import copytree, ignore_patterns
+        from urllib.parse import unquote, urljoin, urlsplit
+
+        from PIL import Image
+
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / 'source'
+            out = Path(tmp) / 'output'
+            copytree(ROOT, source, ignore=ignore_patterns('.git', '_site', 'photos', '__pycache__', '.vercel', '.env*'))
+            (source / 'photos').mkdir()
+            gallery = out / 'gallery/index.html'
+            build(source, out, 'httpssh', [])
+            self.assertIn('No photos yet.', gallery.read_text())
+            for i in range(4):
+                Image.new('RGB', (32, 18), (i * 40, 50, 100)).save(source / 'photos' / f'Frame {i}.jpg')
+            build(source, out, 'httpssh', [])
+            home = (out / 'index.html').read_text()
+            archive = gallery.read_text()
+            self.assertEqual(home.count('<figcaption>Frame '), 3)
+            self.assertIn('href="gallery/">See all photos', home)
+            self.assertEqual(archive.count('<figcaption>Frame '), 4)
+            self.assertIn('href="../">Home</a>', archive)
+            self.assertIn('id="photo-viewer"', archive)
+            self.assertIn('src="../assets/js/gallery.js', archive)
+            Image.new('RGB', (18, 32), (20, 40, 60)).save(source / 'photos' / 'Late & bright.png')
+            build(source, out, 'httpssh', [])
+            updated = gallery.read_text()
+            self.assertEqual((out / 'index.html').read_text().count('<figcaption>Frame '), 3)
+            links = re.findall(r'<figure><a href="([^"]+)"><img src="([^"]+)"', updated)
+            self.assertEqual(len(links), 5)
+            self.assertEqual(len({original for original, _ in links}), 5)
+            self.assertIn('Late &amp; bright', updated)
+            for urls in links:
+                for href in urls:
+                    path = urlsplit(urljoin('https://httpssh.github.io/me/gallery/', href)).path
+                    self.assertTrue(path.startswith('/me/'), path)
+                    self.assertTrue((out / unquote(path.removeprefix('/me/'))).is_file(), path)
+
     def test_gallery_uses_webp_thumbnail_for_new_upload(self):
         from shutil import copytree
         from PIL import Image
@@ -224,8 +264,8 @@ class BuildTests(unittest.TestCase):
             image.save(upload, exif=exif)
             out = Path(tmp) / 'output'
             build(source, out, 'httpssh', [])
-            home = (out / 'index.html').read_text()
-            match = re.search(r'href="photos/New%20sunset.jpg"><img src="([^"]+)"', home)
+            gallery = (out / 'gallery/index.html').read_text()
+            match = re.search(r'href="\.\./photos/New%20sunset\.jpg"><img src="\.\./([^"]+)"', gallery)
             self.assertIsNotNone(match)
             thumbnail = out / (match[1] if match else '')
             self.assertEqual(thumbnail.suffix, '.webp')
@@ -271,11 +311,11 @@ class BuildTests(unittest.TestCase):
             (photos / 'ignored.txt').write_bytes(b'fixture')
             out = Path(tmp) / 'output'
             build(source, out, 'httpssh', [])
-            home = (out / 'index.html').read_text()
-            self.assertIn('photos/Morning%20Sky.jpg', home)
-            self.assertIn('alt="Vertical Frame"', home)
-            self.assertNotIn('ignored.txt', home)
-            self.assertNotIn('Pythagor', home)
+            gallery = (out / 'gallery/index.html').read_text()
+            self.assertIn('../photos/Morning%20Sky.jpg', gallery)
+            self.assertIn('alt="Vertical Frame"', gallery)
+            self.assertNotIn('ignored.txt', gallery)
+            self.assertNotIn('Pythagor', (out / 'index.html').read_text())
             self.assertTrue((out / 'photos/Vertical Frame.png').is_file())
             self.assertFalse((out / 'photos/ignored.txt').exists())
             self.assertIn('No posts yet', (out / 'blog/index.html').read_text())

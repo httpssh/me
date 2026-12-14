@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Shivam’s photo archive. Browse the collection and open any photograph full size.">
+  <meta name="theme-color" content="#f6f4eb">
+  <title>Photo archive — Shivam</title>
+  <link rel="icon" href="../assets/images/portfolio.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/images/app-192.png">
+  <link rel="stylesheet" href="../assets/css/portfolio.css?v=8">
+  <script src="../assets/js/gallery.js?v=2" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="shell site-header">
+    <a class="brand" href="../"><span class="brand-mark" aria-hidden="true">S.</span> Shivam</a>
+    <nav aria-label="Main navigation">
+      <a href="../">Home</a><a href="../projects/">Projects</a><a href="../blog/">Blog</a><a href="./" aria-current="page">Photos</a><a href="../#contact">Contact</a>
+    </nav>
+  </header>
+  <main id="main" tabindex="-1">
+    <header class="shell archive-intro">
+      <div>
+        <a class="text-link" href="../#photography">← Back to home photos</a>
+        <p class="eyebrow">Photography / Contact sheet</p>
+        <h1>Photo archive<span aria-hidden="true">.</span></h1>
+      </div>
+      <p class="lede">Skies, streets, and things worth stopping for. Open any photo to see it full size.</p>
+    </header>
+    <section class="archive-sheet" aria-label="Photo collection">
+      <div class="shell">
+        <!-- GALLERY_START -->
+        <p class="empty-state">No photos yet.</p>
+        <!-- GALLERY_END -->
+      </div>
+    </section>
+  </main>
+  <dialog id="photo-viewer" class="photo-viewer" aria-labelledby="viewer-caption">
+    <button class="viewer-close" type="button" aria-label="Close photo" autofocus>×</button>
+    <figure><img alt=""><figcaption id="viewer-caption"></figcaption></figure>
+  </dialog>
+  <footer class="shell site-footer article-footer"><a class="text-link" href="../">← Back to portfolio</a></footer>
+</body>
+</html>

@@ -98,6 +98,33 @@ def page(title, content):
 '''
 
 
+def photo_grid(photos, *, archive=False):
+    if not photos:
+        return '<p class="empty-state">No photos yet.</p>'
+    prefix = '../' if archive else ''
+    classes = 'photo-grid archive-grid' if archive else 'photo-grid'
+    figures = [
+        f'<figure><a href="{prefix}{url}"><img src="{prefix}{thumb}" alt="{label}" '
+        f'loading="lazy" decoding="async"></a><figcaption>{label}</figcaption></figure>'
+        for url, thumb, label in photos
+    ]
+    grid = f'<div class="{classes}">\n' + '\n'.join(figures) + '\n</div>'
+    if archive:
+        noun = 'frame' if len(photos) == 1 else 'frames'
+        grid = f'<p class="archive-count eyebrow">{len(photos)} {noun}</p>\n' + grid
+    return grid
+
+
+def write_gallery_page(source, output, filename, content):
+    template = (source / filename).read_text(encoding='utf-8')
+    rendered, count = re.subn(r'<!-- GALLERY_START -->.*?<!-- GALLERY_END -->', lambda _: content, template, flags=re.S)
+    if count != 1:
+        raise ValueError(f'Missing or duplicate gallery template in {filename}')
+    page_path = output / filename
+    page_path.parent.mkdir(parents=True, exist_ok=True)
+    page_path.write_text(rendered, encoding='utf-8')
+
+
 def build(source, output, author, issues, *, signup_url=EMAIL_SUBSCRIBE_URL):
     signup = urlsplit(signup_url)
     if signup.scheme != 'https' or not signup.hostname or signup.username is not None or re.search(r'[\s\\]', signup_url):
@@ -144,13 +171,9 @@ def build(source, output, author, issues, *, signup_url=EMAIL_SUBSCRIBE_URL):
         copy2(photo, output / 'photos' / photo.name)
         url = 'photos/' + quote(photo.name, safe='')
         label = escape(re.sub(r'[-_]+', ' ', photo.stem).strip() or 'Photograph')
-        photos.append(f'<figure><a href="{url}"><img src="{thumbnail_url}" alt="{label}" loading="lazy" decoding="async"></a><figcaption>{label}</figcaption></figure>')
-    gallery = '<div class="photo-grid">\n' + '\n'.join(photos) + '\n</div>' if photos else '<p class="empty-state">No photos yet.</p>'
-    home = (source / 'index.html').read_text(encoding='utf-8')
-    home, count = re.subn(r'<!-- GALLERY_START -->.*?<!-- GALLERY_END -->', lambda _: gallery, home, flags=re.S)
-    if count != 1:
-        raise ValueError('Missing or duplicate gallery template')
-    (output / 'index.html').write_text(home, encoding='utf-8')
+        photos.append((url, thumbnail_url, label))
+    write_gallery_page(source, output, 'index.html', photo_grid(photos[:3]))
+    write_gallery_page(source, output, 'gallery/index.html', photo_grid(photos, archive=True))
 
     entries = []
     rss = ElementTree.Element('rss', {'version': '2.0', 'xmlns:atom': 'http://www.w3.org/2005/Atom'})

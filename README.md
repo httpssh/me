@@ -43,7 +43,7 @@ Until `NEWSLETTER_SIGNUP_URL` is set, the live button and behavior keep using Bl
 
 ## Add photos
 
-In the repository, open `photos/`, choose **Add file → Upload files**, and commit the upload to `main`. The gallery picks up JPG, PNG, WebP, AVIF, and GIF files directly in this folder. Name each file with a short descriptive phrase; the filename (without the extension) becomes the caption and alt text. The site build automatically generates WebP thumbnails (up to 640 pixels on the longest side); there is nothing extra to upload. The thumbnails retain the original proportions and use a still preview for animations. Clicking a thumbnail opens the unchanged original, including any embedded metadata, so remove location metadata before uploading if you don’t want it public.
+In the repository, open `photos/`, choose **Add file → Upload files**, and commit the upload to `main`. After GitHub Pages rebuilds, the full archive at `/me/gallery/` shows every supported image in filename order, and the homepage shows only the first three with a **See all photos** link. The gallery picks up JPG, PNG, WebP, AVIF, and GIF files directly in `photos/`. Name each file with a short descriptive phrase; the filename (without the extension) becomes the caption and alt text. The site build automatically generates WebP thumbnails (up to 640 pixels on the longest side); there is nothing extra to upload. The thumbnails retain the original proportions and use a still preview for animations. Clicking a thumbnail opens the unchanged original, including any embedded metadata, so remove location metadata before uploading if you don’t want it public.
 
 ## Local preview
 
