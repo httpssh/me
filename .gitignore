@@ -1,2 +1,6 @@
 /_site/
 __pycache__/
+/.vercel/
+/newsletter/.vercel/
+/newsletter/.env*
+/newsletter/node_modules/

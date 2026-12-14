@@ -56,6 +56,17 @@ class BuildTests(unittest.TestCase):
             self.assertEqual(parse_qs(url.query), {'subscribe': ['https://httpssh.github.io/me/blog/feed.xml']})
             self.assertNotIn('On Blogtrottr, paste', listing)
 
+    def test_blog_can_link_to_the_confirmed_newsletter_signup(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            signup = 'https://newsletter.example/subscribe?a=1&b=2'
+            build(ROOT, out, 'httpssh', [], signup_url=signup)
+            listing = (out / 'blog/index.html').read_text()
+            self.assertIn('href="https://newsletter.example/subscribe?a=1&amp;b=2"', listing)
+            self.assertNotIn('blogtrottr.com', listing)
+            with self.assertRaises(ValueError):
+                build(ROOT, out, 'httpssh', [], signup_url='javascript:alert(1)')
+
     def test_blog_shows_subscription_next_to_home_before_posts(self):
         import re
 

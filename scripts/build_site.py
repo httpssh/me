@@ -98,7 +98,10 @@ def page(title, content):
 '''
 
 
-def build(source, output, author, issues):
+def build(source, output, author, issues, *, signup_url=EMAIL_SUBSCRIBE_URL):
+    signup = urlsplit(signup_url)
+    if signup.scheme != 'https' or not signup.hostname or signup.username is not None or re.search(r'[\s\\]', signup_url):
+        raise ValueError('Expected a public HTTPS newsletter signup URL')
     output.mkdir(parents=True, exist_ok=True)
     blog = output / 'blog'
     blog.mkdir(exist_ok=True)
@@ -191,7 +194,7 @@ def build(source, output, author, issues):
       <p class="lede">Stories, projects, and things I’m learning. Subscribe to get an email when I publish a new post.</p>
       <div class="hero-actions">
         <a class="button" href="../">Back to home <span aria-hidden="true">←</span></a>
-        <a class="button" href="{escape(EMAIL_SUBSCRIBE_URL)}" target="_blank" rel="noopener">Subscribe by email <span class="sr-only">(opens in a new tab)</span><span aria-hidden="true">↗</span></a>
+        <a class="button" href="{escape(signup_url)}" target="_blank" rel="noopener">Subscribe by email <span class="sr-only">(opens in a new tab)</span><span aria-hidden="true">↗</span></a>
       </div>
       {listing}
     </section>'''), encoding='utf-8')
@@ -230,7 +233,8 @@ def main():
     issues = list(fetch_issues(args.repo, args.owner)) if args.repo else []
     if args.issues_file:
         issues = json.loads(args.issues_file.read_text(encoding='utf-8'))
-    build(source, output, args.owner, issues)
+    build(source, output, args.owner, issues,
+          signup_url=os.environ.get('NEWSLETTER_SIGNUP_URL') or EMAIL_SUBSCRIBE_URL)
 
 
 if __name__ == '__main__':

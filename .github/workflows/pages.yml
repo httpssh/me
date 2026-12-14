@@ -21,6 +21,7 @@ jobs:
       issues: read
     outputs:
       feed_sha256: ${{ steps.feed.outputs.sha256 }}
+      source_sha: ${{ steps.feed.outputs.source_sha }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -33,14 +34,18 @@ jobs:
         run: python -m pip install -r requirements.txt
       - name: Test builder
         run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests
+      - name: Test newsletter function
+        run: node --test newsletter/notify.test.mjs
       - name: Build portfolio and blog
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           AUTHOR: ${{ github.repository_owner }}
+          NEWSLETTER_SIGNUP_URL: ${{ vars.NEWSLETTER_SIGNUP_URL }}
         run: python3 scripts/build_site.py --repo "$GITHUB_REPOSITORY" --owner "$AUTHOR"
       - name: Record the generated feed checksum
         id: feed
-        run: printf 'sha256=%s\n' "$(sha256sum _site/blog/feed.xml | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
+        run: |
+          printf 'sha256=%s\nsource_sha=%s\n' "$(sha256sum _site/blog/feed.xml | cut -d ' ' -f 1)" "$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
@@ -59,9 +64,12 @@ jobs:
   notify:
     needs: [build, deploy]
     runs-on: ubuntu-latest
-    timeout-minutes: 7
+    timeout-minutes: 12
+    permissions:
+      contents: read
     steps:
-      - name: Notify the WebSub hub after the new feed goes live
+      - name: Wait for the exact build's RSS feed to go live
+        id: live_feed
         env:
           EXPECTED_SHA256: ${{ needs.build.outputs.feed_sha256 }}
         shell: bash
@@ -72,14 +80,29 @@ jobs:
             if curl --fail --silent --show-error --max-time 8 --header 'Cache-Control: no-cache' \
               --output "$RUNNER_TEMP/live-feed.xml" "$feed_url" &&
               printf '%s  %s\n' "$EXPECTED_SHA256" "$RUNNER_TEMP/live-feed.xml" | sha256sum --check --status; then
-              status=$(curl --fail --silent --show-error --retry 3 --max-time 15 \
-                --data 'hub.mode=publish' --data-urlencode "hub.url=$feed_url" \
-                --output /dev/null --write-out '%{http_code}' 'https://pubsubhubbub.appspot.com/publish')
-              echo "WebSub hub returned HTTP $status"
-              [[ "$status" == 204 ]]
-              exit
+              exit 0
             fi
             sleep 5
           done
-          echo 'The published feed did not match this build; no WebSub notification was sent.' >&2
+          echo 'The published feed did not match this build; no notification was sent.' >&2
           exit 1
+      - uses: actions/checkout@v6
+        if: ${{ vars.NEWSLETTER_SIGNUP_URL != '' }}
+        with:
+          ref: ${{ needs.build.outputs.source_sha }}
+          persist-credentials: false
+      - name: Send new-post email via Vercel and Brevo
+        if: ${{ vars.NEWSLETTER_SIGNUP_URL != '' }}
+        env:
+          NEWSLETTER_VERCEL_URL: ${{ vars.NEWSLETTER_VERCEL_URL }}
+          NEWSLETTER_AFTER_ISSUE: ${{ vars.NEWSLETTER_AFTER_ISSUE }}
+          NEWSLETTER_TOKEN: ${{ secrets.NEWSLETTER_TOKEN }}
+        run: python3 scripts/notify_newsletter.py "$RUNNER_TEMP/live-feed.xml"
+      - name: Notify the WebSub hub for existing RSS subscriptions
+        if: ${{ !cancelled() && steps.live_feed.outcome == 'success' }}
+        run: |
+          status=$(curl --fail --silent --show-error --retry 3 --max-time 15 \
+            --data 'hub.mode=publish' --data-urlencode 'hub.url=https://httpssh.github.io/me/blog/feed.xml' \
+            --output /dev/null --write-out '%{http_code}' 'https://pubsubhubbub.appspot.com/publish')
+          echo "WebSub hub returned HTTP $status"
+          [[ "$status" == 204 ]]

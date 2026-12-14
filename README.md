@@ -21,7 +21,25 @@ Only open posts written by the repository owner using the blog template are incl
 
 [Official GitHub file attachment instructions](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/attaching-files)
 
-The same build updates the public RSS feed at `/me/blog/feed.xml`. After the live feed matches the build, the Pages workflow notifies a WebSub hub so services such as Blogtrottr can pick up new posts without waiting for a scheduled check. The blog’s **Subscribe by email** button opens Blogtrottr with the feed URL already filled in. Blogtrottr handles email confirmation, delivery, and unsubscribing. The portfolio does not collect email addresses. Each issue has a stable feed ID, so publish a new issue for a new post rather than editing an existing one to announce something new.
+The same build updates the public RSS feed at `/me/blog/feed.xml`. The workflow still notifies a WebSub hub for existing RSS subscriptions. Each issue has a stable feed ID, so publish a new issue for a new post rather than editing an existing one to announce something new.
+
+## Direct email notifications (Vercel + Brevo)
+
+GitHub Actions requests a Brevo marketing campaign through the Vercel function once the matching feed is live. It does not wait for an RSS polling schedule. Brevo sends the email; GitHub Pages and Vercel do not store subscriber addresses. Brevo handles confirmation and unsubscribing. It is not an inbox or a self-hosted mail server.
+
+1. In Brevo, add a sender that Brevo accepts for email campaigns, create a dedicated list, and publish a [double-opt-in subscription form](https://help.brevo.com/hc/en-us/articles/360019540880-Create-a-sign-up-form-in-Brevo) for that list. Copy the public share URL, numeric sender ID, numeric list ID, and generate an API key. Test the form with your own address first; existing Blogtrottr subscribers are not copied and can sign up again if they want to switch.
+2. Use the `shivam-blog-newsletter` Vercel project (or deploy `newsletter/` as its own project with `npx vercel deploy --prod` from that directory). Create a dedicated single-region Upstash Redis database on the free plan with eviction disabled, so the function can prevent duplicate sends without storing any email addresses. In the Vercel project's **Production** environment, set `BREVO_API_KEY`, `BREVO_LIST_ID`, `BREVO_SENDER_ID`, `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` (read/write), and `NEWSLETTER_TOKEN`. Generate the last token locally with `openssl rand -hex 32`. Redeploy after setting them. Never paste credentials into an issue or commit.
+3. In `httpssh/me` → **Settings → Secrets and variables → Actions**, add the same `NEWSLETTER_TOKEN` as a repository **secret**. Add these repository **variables**:
+
+   | Variable | Value |
+   | --- | --- |
+   | `NEWSLETTER_VERCEL_URL` | The stable public production `https://…vercel.app` origin, not a preview deployment. |
+   | `NEWSLETTER_AFTER_ISSUE` | The newest existing post’s issue number at cutover (`6` when this integration was added). Only larger issue numbers are eligible. |
+   | `NEWSLETTER_SIGNUP_URL` | The public Brevo form share URL. Set this last to switch the button and enable sending. |
+
+4. Before setting `NEWSLETTER_SIGNUP_URL`, check Brevo's [authorized API IP settings](https://help.brevo.com/hc/en-us/articles/5740111683858-Authorize-and-block-IP-addresses-for-API-and-SMTP-security). Vercel Hobby uses dynamic outbound IPs. If your Brevo account requires trusted IPs and cannot allow dynamic egress under your security requirements, leave Blogtrottr in place. When switching, start with only your confirmed test address on the new list. Set `NEWSLETTER_SIGNUP_URL`, run **Publish portfolio**, and publish a new post to check the Actions job, Brevo's campaign and the inbox. An `accepted` log means only that Brevo accepted the send request. Provider limits still apply.
+
+Until `NEWSLETTER_SIGNUP_URL` is set, the live button and behavior keep using Blogtrottr. Once switched, readers who opt into both services may get two notices; they can unsubscribe from Blogtrottr separately. The workflow checks published posts above the cutoff and reuses existing campaigns by name. If a campaign is suspended, review/resume it in Brevo. If the job reports that a request needs reconciliation, inspect the Brevo campaign before retrying: an ambiguous create/send is not repeated automatically. Clear that post's `portfolio-blog-post-N:state` key only after confirming no campaign was created or no send was accepted. Do not rename/delete campaigns or manually send drafts while the workflow is running. Advance the cutoff past any posts you do not want emailed retroactively before enabling sending.
 
 ## Add photos
 
@@ -35,4 +53,4 @@ With Python 3.11 or newer, install the build dependency first:
     python3 scripts/build_site.py
     python3 -m http.server 8000 --directory _site
 
-Open `http://localhost:8000`. The default build has an empty blog. To show actual published issues locally, run `python3 scripts/build_site.py --repo httpssh/me`. To run tests: `python3 -m unittest discover -s tests`.
+Open `http://localhost:8000`. The default build has an empty blog. To show actual published issues locally, run `python3 scripts/build_site.py --repo httpssh/me`. To run tests: `python3 -m unittest discover -s tests` and `node --test newsletter/notify.test.mjs`. Neither test suite sends email.
