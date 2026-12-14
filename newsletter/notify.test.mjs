@@ -65,6 +65,13 @@ test('creates a campaign for only the opt-in list and requests immediate sending
   assert.deepEqual(create[2].sender, { id: 8 });
   assert.match(create[2].htmlContent, /New &amp; &lt;post&gt; &#123;&#123;variable&#125;&#125;/);
   assert.match(create[2].htmlContent, /href="\{\{unsubscribe\}\}"/);
+  assert.match(create[2].htmlContent, /<h1[^>]*>New &amp; &lt;post&gt; &#123;&#123;variable&#125;&#125;<\/h1>/);
+  assert.match(create[2].htmlContent, /<a href="https:\/\/httpssh\.github\.io\/me\/blog\/post-9\.html"[^>]*>Read the post/);
+  assert.match(create[2].htmlContent, /<a href="https:\/\/httpssh\.github\.io\/me\/blog\/"[^>]*>All posts<\/a>/);
+  assert.match(create[2].htmlContent, /<table role="presentation"[^>]*width="100%"/);
+  assert.match(create[2].htmlContent, /bgcolor="#f6f4eb"/);
+  assert.match(create[2].htmlContent, /bgcolor="#203f9d"/);
+  assert.doesNotMatch(create[2].htmlContent, /<(?:img|script|link)\b/);
   assert.deepEqual(send.slice(0, 2), ['POST', '/v3/emailCampaigns/42/sendNow']);
 });
 

@@ -21,6 +21,47 @@ class BrevoError extends Error {
   }
 }
 
+export function renderNewsletter(title, url) {
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>New on Shivam’s blog</title>
+</head>
+<body style="margin:0;padding:0;background-color:#f6f4eb;color:#171b26;font-family:Arial,sans-serif;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="#f6f4eb" style="background-color:#f6f4eb;">
+    <tr><td align="center" style="padding:28px 14px;">
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:560px;table-layout:fixed;">
+        <tr><td style="padding:0 10px 16px;">
+          <table role="presentation" cellspacing="0" cellpadding="0" border="0">
+            <tr>
+              <td width="32" height="32" bgcolor="#203f9d" align="center" valign="middle" style="background-color:#203f9d;color:#ffffff;font-family:Georgia,serif;font-size:18px;font-style:italic;font-weight:bold;">S.</td>
+              <td style="padding-left:10px;font-size:16px;font-weight:bold;color:#171b26;">Shivam’s blog</td>
+            </tr>
+          </table>
+        </td></tr>
+        <tr><td bgcolor="#ffffff" style="border:1px solid #bcbdb5;border-top:4px solid #203f9d;background-color:#ffffff;padding:30px 24px;">
+          <p style="margin:0 0 12px;color:#203f9d;font-family:'Courier New',monospace;font-size:12px;line-height:18px;font-weight:bold;letter-spacing:2px;">FIELD NOTES / NEW POST</p>
+          <h1 style="margin:0 0 12px;color:#171b26;font-family:Georgia,'Times New Roman',serif;font-size:36px;line-height:1.12;font-weight:normal;overflow-wrap:anywhere;word-break:break-word;">${html(title)}</h1>
+          <p style="margin:0 0 24px;color:#505665;font-size:16px;line-height:24px;">I’ve published a new post on the blog.</p>
+          <table role="presentation" cellspacing="0" cellpadding="0" border="0">
+            <tr><td bgcolor="#203f9d" style="background-color:#203f9d;mso-padding-alt:13px 18px;">
+              <a href="${html(url)}" style="display:inline-block;background-color:#203f9d;color:#ffffff;font-size:15px;font-weight:bold;line-height:20px;padding:13px 18px;text-decoration:none;">Read the post <span aria-hidden="true">&#8599;</span></a>
+            </td></tr>
+          </table>
+        </td></tr>
+        <tr><td style="padding:18px 10px 0;color:#505665;font-size:13px;line-height:20px;">
+          <p style="margin:0 0 6px;">You’re receiving this because you subscribed to Shivam’s blog.</p>
+          <p style="margin:0;"><a href="${blog}" style="color:#203f9d;text-decoration:underline;">All posts</a> &nbsp;&middot;&nbsp; <a href="{{unsubscribe}}" style="color:#203f9d;text-decoration:underline;">Unsubscribe</a></p>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>`;
+}
+
 export async function handle(request, env, fetcher) {
   const { NEWSLETTER_TOKEN: token, BREVO_API_KEY: key, UPSTASH_REDIS_REST_TOKEN: redisToken,
     UPSTASH_REDIS_REST_URL: redisUrl } = env;
@@ -132,11 +173,10 @@ export async function handle(request, env, fetcher) {
     }
     let id = draft?.id;
     if (!draft) {
-      const title = html(post.title.trim());
       const response = await change('create', '', {
         name, sender: { id: sender }, recipients: { listIds: [list] },
         subject: `New on Shivam’s blog: ${post.title.trim().replace(/[{}]/g, '')}`,
-        htmlContent: `<html lang="en"><body><h1>${title}</h1><p>There’s a new post on Shivam’s blog.</p><p><a href="${post.url}">Read the post</a></p><p>You signed up for new posts. <a href="{{unsubscribe}}">Unsubscribe</a></p></body></html>`,
+        htmlContent: renderNewsletter(post.title.trim(), post.url),
       });
       ({ id } = await response.json());
     }
